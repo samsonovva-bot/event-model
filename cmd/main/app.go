@@ -1,8 +1,8 @@
 package main
 
 import (
-	"fmt"
-	"log"
+	"myapp/internal/users"
+	"myapp/pkg/logger"
 	"net"
 	"net/http"
 	"time"
@@ -10,14 +10,20 @@ import (
 	"github.com/julienschmidt/httprouter"
 )
 
-func IndexHandler(w http.ResponseWriter, r *http.Request, params httprouter.Params) {
-	name := params.ByName("name")
-	w.Write([]byte(fmt.Sprintf("Hello %s", name)))
+func main() {
+	loger := logger.GetLogger()
+	loger.Info("Create router")
+	router := httprouter.New()
+
+	handler := users.NewHandler(loger)
+	handler.Register(router)
+	loger.Info("register user handler")
+	start(router)
 }
 
-func main() {
-	router := httprouter.New()
-	router.GET("/:name", IndexHandler)
+func start(router *httprouter.Router) {
+	loger := logger.GetLogger()
+	loger.Info("start application")
 
 	listener, err := net.Listen("tcp", "0.0.0.0:8080")
 	if err != nil {
@@ -30,5 +36,5 @@ func main() {
 		ReadTimeout:  15 * time.Second,
 	}
 
-	log.Fatalln(server.Serve(listener))
+	loger.Fatal(server.Serve(listener))
 }
