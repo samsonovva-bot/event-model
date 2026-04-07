@@ -14,10 +14,10 @@ const (
 )
 
 type handler struct {
-	loger logger.Logger
+	loger *logger.Logger
 }
 
-func NewHandler(loger logger.Logger) handlers.Handler {
+func NewHandler(loger *logger.Logger) handlers.Handler {
 	return &handler{
 		loger: loger,
 	}

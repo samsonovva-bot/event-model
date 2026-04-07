@@ -1,0 +1,6 @@
+time="2026-04-07T13:34:23+03:00" level=info msg="Create router" func="main.main()" file="app.go, 20"
+time="2026-04-07T13:34:23+03:00" level=info msg="register user handler" func="main.main()" file="app.go, 27"
+time="2026-04-07T13:34:23+03:00" level=info msg="read application config" func="myapp/internal/config.GetConfig.func1()" file="config.go, 26"
+time="2026-04-07T13:34:23+03:00" level=info msg="start application" func="main.start()" file="app.go, 33"
+time="2026-04-07T13:34:23+03:00" level=info msg="listen tcp" func="main.start()" file="app.go, 50"
+time="2026-04-07T13:34:23+03:00" level=info msg="server is listening 0.0.0.0:8080" func="main.start()" file="app.go, 64"
