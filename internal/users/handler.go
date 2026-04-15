@@ -25,7 +25,7 @@ func NewHandler(loger *logger.Logger) handlers.Handler {
 
 func (h *handler) Register(router *httprouter.Router) {
 	router.GET(usersURL, h.Getlist)
-	router.GET(userURL, h.GetUserByUUID)
+	router.GET(userURL, h.GetUserByID)
 	router.POST(usersURL, h.CreateUser)
 	router.PUT(userURL, h.UpdateUser)
 	router.PATCH(userURL, h.PartUpdateUser)
@@ -36,7 +36,7 @@ func (h *handler) Getlist(w http.ResponseWriter, r *http.Request, params httprou
 	w.Write([]byte("this is list of users"))
 }
 
-func (h *handler) GetUserByUUID(w http.ResponseWriter, r *http.Request, params httprouter.Params) {
+func (h *handler) GetUserByID(w http.ResponseWriter, r *http.Request, params httprouter.Params) {
 	w.Write([]byte("this is list of user"))
 }
 

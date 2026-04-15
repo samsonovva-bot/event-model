@@ -14,6 +14,15 @@ type Config struct {
 		BindId string `yaml:"bind_id"`
 		Port   string `yaml:"port"`
 	} `yaml:"listen"`
+	Storge StorageConfig `yaml:"storage"`
+}
+
+type StorageConfig struct {
+	Host     string `json:"host"`
+	Port     string `json:"port"`
+	Database string `json:"database"`
+	Username string `json:"username"`
+	Password string `json:"password"`
 }
 
 var instance *Config

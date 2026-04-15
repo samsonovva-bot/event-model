@@ -4,3 +4,9 @@ listen:
   type: port
   bind_id: 0.0.0.0
   port: 8080
+storage:
+  host: localhost
+  port: 5432
+  database: postgres
+  username: vladimirsamsonov
+  password: 209550
