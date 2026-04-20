@@ -1,0 +1,44 @@
+{{ define "layout" }}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ .Title }} | Event Model</title>
+    <link rel="stylesheet" href="/static/static.css">
+</head>
+<body>
+    <div class="page-shell">
+        <header class="site-header">
+            <div class="container header-inner">
+                <a href="/" class="brand">Event Model</a>
+
+                <nav class="main-nav">
+                    <a href="/" class="{{ if eq .Page "home" }}active{{ end }}">Главная</a>
+                    <a href="/login" class="{{ if eq .Page "login" }}active{{ end }}">Вход</a>
+                    <a href="/register" class="{{ if eq .Page "register" }}active{{ end }}">Регистрация</a>
+                </nav>
+            </div>
+        </header>
+
+        <main class="site-main">
+            <div class="container">
+                {{ if .Error }}
+                    <div class="alert alert-error">
+                        {{ .Error }}
+                    </div>
+                {{ end }}
+
+                {{ if .Success }}
+                    <div class="alert alert-success">
+                        {{ .Success }}
+                    </div>
+                {{ end }}
+
+                {{ template "content" . }}
+            </div>
+        </main>
+    </div>
+</body>
+</html>
+{{ end }}

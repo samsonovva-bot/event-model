@@ -1,10 +1,8 @@
 package main
 
 import (
+	"context"
 	"fmt"
-	"myapp/internal/config"
-	"myapp/internal/users"
-	"myapp/pkg/logger"
 	"net"
 	"net/http"
 	"os"
@@ -12,20 +10,45 @@ import (
 	"path/filepath"
 	"time"
 
+	"myapp/internal/config"
+	apphandlers "myapp/internal/handlers"
+	"myapp/internal/users"
+	webhandlers "myapp/internal/web/handlers"
+	postgressql "myapp/pkg/client/postgressql" // замени путь, если postgres.go лежит в другом пакете
+	"myapp/pkg/logger"
+
 	"github.com/julienschmidt/httprouter"
 )
 
 func main() {
 	loger := logger.GetLogger()
-	loger.Info("Create router")
+	loger.Info("create router")
+
+	cfg := config.GetConfig()
 	router := httprouter.New()
 
-	cfg := config.GetConfig
+	ctx := context.Background()
 
-	handler := users.NewHandler(loger)
-	handler.Register(router)
-	loger.Info("register user handler")
-	start(router, cfg())
+	db, err := postgressql.NewClient(ctx, 5, cfg.Storge)
+	if err != nil {
+		loger.Fatal(err)
+	}
+	defer db.Close()
+
+	userRepo := users.NewDB(db, loger)
+	userService := users.NewService(userRepo, loger)
+
+	registeredHandlers := []apphandlers.Handler{
+		users.NewHandler(loger),
+		webhandlers.NewHandler(userService, loger),
+	}
+
+	for _, handler := range registeredHandlers {
+		handler.Register(router)
+	}
+
+	loger.Info("handlers registered")
+	start(router, cfg)
 }
 
 func start(router *httprouter.Router, cfg *config.Config) {
@@ -40,6 +63,7 @@ func start(router *httprouter.Router, cfg *config.Config) {
 		if err != nil {
 			loger.Fatal(err)
 		}
+
 		loger.Info("create socket")
 		socketPath := path.Join(appdir, "app.sock")
 		loger.Debugf("socket %s", socketPath)

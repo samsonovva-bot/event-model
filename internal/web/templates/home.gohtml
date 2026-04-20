@@ -1,0 +1,47 @@
+{{ define "content" }}
+<section class="hero">
+    <div class="hero-content">
+        <span class="eyebrow">Event management system</span>
+        <h1>Управляй мероприятиями, площадками, меню и оборудованием в одном месте</h1>
+        <p class="hero-text">
+            Это стартовая панель системы. Сначала мы собираем удобный вход и регистрацию,
+            а затем добавим полноценную работу с мероприятиями, площадками, меню и оборудованием.
+        </p>
+
+        <div class="hero-actions">
+            <a href="/register" class="btn btn-primary">Создать аккаунт</a>
+            <a href="/login" class="btn btn-secondary">Войти</a>
+        </div>
+    </div>
+</section>
+
+<section class="dashboard-preview">
+    <div class="section-heading">
+        <span class="section-kicker">Быстрый старт</span>
+        <h2>Основные действия</h2>
+        <p>
+            После регистрации и входа здесь появятся рабочие разделы системы, связанные с управлением событиями.
+        </p>
+    </div>
+
+    <div class="card-grid">
+        <article class="info-card">
+            <div class="card-icon">01</div>
+            <h3>Регистрация</h3>
+            <p>Создай первого пользователя и автоматически получи статус администратора.</p>
+        </article>
+
+        <article class="info-card">
+            <div class="card-icon">02</div>
+            <h3>Двухфакторный вход</h3>
+            <p>Используй двухшаговый сценарий входа: идентификация, затем подтверждение кодом.</p>
+        </article>
+
+        <article class="info-card">
+            <div class="card-icon">03</div>
+            <h3>Мероприятия</h3>
+            <p>Следующим этапом подключим интерфейсы для работы с мероприятиями и связанными сущностями.</p>
+        </article>
+    </div>
+</section>
+{{ end }}

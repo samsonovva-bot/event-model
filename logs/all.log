@@ -4,3 +4,46 @@ time="2026-04-07T13:34:23+03:00" level=info msg="read application config" func="
 time="2026-04-07T13:34:23+03:00" level=info msg="start application" func="main.start()" file="app.go, 33"
 time="2026-04-07T13:34:23+03:00" level=info msg="listen tcp" func="main.start()" file="app.go, 50"
 time="2026-04-07T13:34:23+03:00" level=info msg="server is listening 0.0.0.0:8080" func="main.start()" file="app.go, 64"
+time="2026-04-19T21:54:52+03:00" level=info msg="create router" func="main.main()" file="app.go, 25"
+time="2026-04-19T21:54:52+03:00" level=info msg="read application config" func="myapp/internal/config.GetConfig.func1()" file="config.go, 35"
+time="2026-04-19T22:19:42+03:00" level=info msg="create router" func="main.main()" file="app.go, 25"
+time="2026-04-19T22:19:42+03:00" level=info msg="read application config" func="myapp/internal/config.GetConfig.func1()" file="config.go, 35"
+time="2026-04-19T22:27:20+03:00" level=info msg="create router" func="main.main()" file="app.go, 25"
+time="2026-04-19T22:27:20+03:00" level=info msg="read application config" func="myapp/internal/config.GetConfig.func1()" file="config.go, 35"
+time="2026-04-19T22:27:20+03:00" level=info msg="handlers registered" func="main.main()" file="app.go, 50"
+time="2026-04-19T22:27:20+03:00" level=info msg="start application" func="main.start()" file="app.go, 56"
+time="2026-04-19T22:27:20+03:00" level=info msg="listen tcp" func="main.start()" file="app.go, 74"
+time="2026-04-19T22:27:20+03:00" level=info msg="server is listening 0.0.0.0:8080" func="main.start()" file="app.go, 76"
+time="2026-04-19T22:28:53+03:00" level=error msg="parse template failed" func="myapp/internal/web/handlers.(*handler).render()" file="handler.go, 275" domain=web error="template: home.gohtml:38: unexpected \".PageTempl\"... in template clause" layer=handler
+time="2026-04-19T22:28:56+03:00" level=error msg="parse template failed" func="myapp/internal/web/handlers.(*handler).render()" file="handler.go, 275" domain=web error="template: home.gohtml:38: unexpected \".PageTempl\"... in template clause" layer=handler
+time="2026-04-19T22:31:20+03:00" level=error msg="parse template failed" func="myapp/internal/web/handlers.(*handler).render()" file="handler.go, 275" domain=web error="template: home.gohtml:38: unexpected \".PageTempl\"... in template clause" layer=handler
+time="2026-04-19T22:35:44+03:00" level=info msg="create router" func="main.main()" file="app.go, 25"
+time="2026-04-19T22:35:44+03:00" level=info msg="read application config" func="myapp/internal/config.GetConfig.func1()" file="config.go, 35"
+time="2026-04-19T22:35:44+03:00" level=info msg="handlers registered" func="main.main()" file="app.go, 50"
+time="2026-04-19T22:35:44+03:00" level=info msg="start application" func="main.start()" file="app.go, 56"
+time="2026-04-19T22:35:44+03:00" level=info msg="listen tcp" func="main.start()" file="app.go, 74"
+time="2026-04-19T22:35:44+03:00" level=info msg="server is listening 0.0.0.0:8080" func="main.start()" file="app.go, 76"
+time="2026-04-20T14:42:37+03:00" level=error msg="list users query failed" func="myapp/internal/users.(*DB).List()" file="db.go, 124" domain=users error="ERROR: relation \"users\" does not exist (SQLSTATE 42P01)" layer=repository
+time="2026-04-20T14:42:37+03:00" level=error msg="get users list failed" func="myapp/internal/web/handlers.(*handler).RegisterUser()" file="handler.go, 213" domain=web error="ERROR: relation \"users\" does not exist (SQLSTATE 42P01)" layer=handler
+time="2026-04-20T14:42:40+03:00" level=error msg="list users query failed" func="myapp/internal/users.(*DB).List()" file="db.go, 124" domain=users error="ERROR: relation \"users\" does not exist (SQLSTATE 42P01)" layer=repository
+time="2026-04-20T14:42:40+03:00" level=error msg="get users list failed" func="myapp/internal/web/handlers.(*handler).RegisterUser()" file="handler.go, 213" domain=web error="ERROR: relation \"users\" does not exist (SQLSTATE 42P01)" layer=handler
+time="2026-04-20T14:43:34+03:00" level=info msg="create router" func="main.main()" file="app.go, 25"
+time="2026-04-20T14:43:34+03:00" level=info msg="read application config" func="myapp/internal/config.GetConfig.func1()" file="config.go, 35"
+time="2026-04-20T14:43:34+03:00" level=info msg="handlers registered" func="main.main()" file="app.go, 50"
+time="2026-04-20T14:43:34+03:00" level=info msg="start application" func="main.start()" file="app.go, 56"
+time="2026-04-20T14:43:34+03:00" level=info msg="listen tcp" func="main.start()" file="app.go, 74"
+time="2026-04-20T14:43:34+03:00" level=info msg="server is listening 0.0.0.0:8080" func="main.start()" file="app.go, 76"
+time="2026-04-20T14:43:39+03:00" level=error msg="list users query failed" func="myapp/internal/users.(*DB).List()" file="db.go, 124" domain=users error="ERROR: relation \"users\" does not exist (SQLSTATE 42P01)" layer=repository
+time="2026-04-20T14:43:39+03:00" level=error msg="get users list failed" func="myapp/internal/web/handlers.(*handler).RegisterUser()" file="handler.go, 213" domain=web error="ERROR: relation \"users\" does not exist (SQLSTATE 42P01)" layer=handler
+time="2026-04-20T14:43:43+03:00" level=error msg="list users query failed" func="myapp/internal/users.(*DB).List()" file="db.go, 124" domain=users error="ERROR: relation \"users\" does not exist (SQLSTATE 42P01)" layer=repository
+time="2026-04-20T14:43:43+03:00" level=error msg="get users list failed" func="myapp/internal/web/handlers.(*handler).RegisterUser()" file="handler.go, 213" domain=web error="ERROR: relation \"users\" does not exist (SQLSTATE 42P01)" layer=handler
+time="2026-04-20T14:43:45+03:00" level=error msg="list users query failed" func="myapp/internal/users.(*DB).List()" file="db.go, 124" domain=users error="ERROR: relation \"users\" does not exist (SQLSTATE 42P01)" layer=repository
+time="2026-04-20T14:43:45+03:00" level=error msg="get users list failed" func="myapp/internal/web/handlers.(*handler).RegisterUser()" file="handler.go, 213" domain=web error="ERROR: relation \"users\" does not exist (SQLSTATE 42P01)" layer=handler
+time="2026-04-20T15:03:20+03:00" level=info msg="create router" func="main.main()" file="app.go, 25"
+time="2026-04-20T15:03:20+03:00" level=info msg="read application config" func="myapp/internal/config.GetConfig.func1()" file="config.go, 35"
+time="2026-04-20T15:03:20+03:00" level=info msg="handlers registered" func="main.main()" file="app.go, 50"
+time="2026-04-20T15:03:20+03:00" level=info msg="start application" func="main.start()" file="app.go, 56"
+time="2026-04-20T15:03:20+03:00" level=info msg="listen tcp" func="main.start()" file="app.go, 74"
+time="2026-04-20T15:03:20+03:00" level=info msg="server is listening 0.0.0.0:8080" func="main.start()" file="app.go, 76"
+time="2026-04-20T15:03:22+03:00" level=info msg="service create user" func="myapp/internal/users.(*Service).Create()" file="service.go, 41" domain=users email=samsonov_va@icloud.com layer=service
+time="2026-04-20T15:03:22+03:00" level=info msg="create user" func="myapp/internal/users.(*DB).Create()" file="db.go, 32" domain=users email=samsonov_va@icloud.com layer=repository

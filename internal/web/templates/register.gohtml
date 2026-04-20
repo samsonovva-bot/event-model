@@ -1,0 +1,121 @@
+{{ define "content"  }}
+<section class="auth-section">
+    <div class="auth-layout">
+        <div class="auth-intro">
+            <span class="eyebrow">Регистрация пользователя</span>
+            <h1>Создай учётную запись для работы с системой мероприятий</h1>
+            <p class="auth-text">
+                После регистрации первый пользователь автоматически получит права администратора.
+                Это позволит сразу перейти к управлению мероприятиями и настройке системы.
+            </p>
+
+            <div class="auth-features">
+                <div class="feature-item">
+                    <span class="feature-badge">A</span>
+                    <div>
+                        <h3>Первый пользователь</h3>
+                        <p>Первый зарегистрированный аккаунт получает роль администратора.</p>
+                    </div>
+                </div>
+
+                <div class="feature-item">
+                    <span class="feature-badge">B</span>
+                    <div>
+                        <h3>Быстрый старт</h3>
+                        <p>После этого можно будет перейти к управлению мероприятиями, площадками и оборудованием.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <article class="auth-card auth-card-wide">
+            <div class="card-head">
+                <span class="card-step">Новый аккаунт</span>
+                <h2>Заполни данные пользователя</h2>
+                <p>Поля имя и email обязательны. Остальные можно дополнить сразу.</p>
+            </div>
+
+            <form action="/register" method="post" class="form-grid">
+                <div class="form-row">
+                    <label class="form-field">
+                        <span>Имя</span>
+                        <input
+                            type="text"
+                            name="name"
+                            placeholder="Владимир"
+                            value="{{ index .Form "name" }}"
+                            required
+                        >
+                    </label>
+
+                    <label class="form-field">
+                        <span>Возраст</span>
+                        <input
+                            type="number"
+                            name="age"
+                            placeholder="25"
+                            min="0"
+                            value="{{ index .Form "age" }}"
+                        >
+                    </label>
+                </div>
+
+                <div class="form-row">
+                    <label class="form-field">
+                        <span>Email</span>
+                        <input
+                            type="email"
+                            name="email"
+                            placeholder="you@example.com"
+                            value="{{ index .Form "email" }}"
+                            required
+                        >
+                    </label>
+
+                    <label class="form-field">
+                        <span>Телефон</span>
+                        <input
+                            type="text"
+                            name="phone"
+                            placeholder="+371 ..."
+                            value="{{ index .Form "phone" }}"
+                        >
+                    </label>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block">
+                    Зарегистрировать пользователя
+                </button>
+            </form>
+
+            {{ if .User }}
+            <div class="result-card">
+                <h3>Пользователь создан</h3>
+                <div class="result-grid">
+                    <div class="result-item">
+                        <span>ID</span>
+                        <strong>{{ .User.ID }}</strong>
+                    </div>
+                    <div class="result-item">
+                        <span>Имя</span>
+                        <strong>{{ .User.Name }}</strong>
+                    </div>
+                    <div class="result-item">
+                        <span>Email</span>
+                        <strong>{{ .User.Email }}</strong>
+                    </div>
+                    <div class="result-item">
+                        <span>Телефон</span>
+                        <strong>{{ .User.Phone }}</strong>
+                    </div>
+                    <div class="result-item">
+                        <span>Роль</span>
+                        <strong>{{ .User.Role }}</strong>
+                    </div>
+                </div>
+            </div>
+            {{ end }}
+        </article>
+    </div>
+</section>
+{{ end }}

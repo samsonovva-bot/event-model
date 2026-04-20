@@ -7,6 +7,6 @@ listen:
 storage:
   host: localhost
   port: 5432
-  database: postgres
+  database: event_model
   username: vladimirsamsonov
   password: 209550
