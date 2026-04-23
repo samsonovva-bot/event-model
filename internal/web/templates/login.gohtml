@@ -2,30 +2,11 @@
 <section class="auth-section">
     <div class="auth-layout">
         <div class="auth-intro">
-            <span class="eyebrow">Безопасный вход</span>
+            <span class="eyebrow">ВХОД</span>
             <h1>Вход с двухфакторной аутентификацией</h1>
             <p class="auth-text">
-                Сначала укажи email для входа, а затем подтверди авторизацию кодом.
-                На этом этапе мы создаём UI-каркас, который дальше подключим к полноценной логике аутентификации.
+                Введи пароль от аккаунта и email для получения кода подтверждения
             </p>
-
-            <div class="auth-features">
-                <div class="feature-item">
-                    <span class="feature-badge">01</span>
-                    <div>
-                        <h3>Первый шаг</h3>
-                        <p>Введи email, чтобы начать вход в систему.</p>
-                    </div>
-                </div>
-
-                <div class="feature-item">
-                    <span class="feature-badge">02</span>
-                    <div>
-                        <h3>Подтверждение</h3>
-                        <p>После этого введи код подтверждения на втором шаге.</p>
-                    </div>
-                </div>
-            </div>
         </div>
 
         <div class="auth-card-stack">
@@ -33,7 +14,7 @@
                 <div class="card-head">
                     <span class="card-step">Шаг 1</span>
                     <h2>Запросить код</h2>
-                    <p>Укажи email, чтобы перейти к подтверждению входа.</p>
+                    <p>Укажи email и пароль, чтобы войти в аккаунт</p>
                 </div>
 
                 <form action="/login" method="post" class="form-grid">
@@ -44,34 +25,49 @@
                             name="email"
                             placeholder="you@example.com"
                             value="{{ index .Form "email" }}"
+                            class="{{ if index .FormErrors "email" }}input-error{{ end }}"
                             required
                         >
+                        {{ with index .FormErrors "email" }}
+                            <small class="field-error">{{ . }}</small>
+                        {{ end }}
                     </label>
-
+                    <label class="form-field">
+                        <span>Пароль</span>
+                        <input
+                            type="password"
+                            name="password"
+                            placeholder="Введите пароль"
+                            value="{{ index .Form "password" }}"
+                            class="{{ if index .FormErrors "password" }}input-error{{ end }}"
+                            required
+                        >
+                        {{ with index .FormErrors "password" }}
+                            <small class="field-error">{{ . }}</small>
+                        {{ end }}
+                    </label>
                     <button type="submit" class="btn btn-primary btn-block">
                         Получить код
                     </button>
                 </form>
             </article>
 
+            {{ if .NeedsCode }}
             <article class="auth-card auth-card-muted">
                 <div class="card-head">
                     <span class="card-step">Шаг 2</span>
                     <h2>Подтвердить вход</h2>
-                    <p>Введи email и 6-значный код подтверждения.</p>
+                    <p>
+                        Введи 6-значный код, который будет отправлен на
+                        <strong>{{ .MaskedEmail }}</strong>.
+                    </p>
+                    {{ if .CountdownText }}
+                        <p class="otp-hint">{{ .CountdownText }}</p>
+                    {{ end }}
                 </div>
 
                 <form action="/login/verify" method="post" class="form-grid">
-                    <label class="form-field">
-                        <span>Email</span>
-                        <input
-                            type="email"
-                            name="email"
-                            placeholder="you@example.com"
-                            value="{{ index .Form "email" }}"
-                            required
-                        >
-                    </label>
+                    <input type="hidden" name="email" value="{{ index .Form "email" }}">
 
                     <label class="form-field">
                         <span>Код подтверждения</span>
@@ -82,8 +78,12 @@
                             value="{{ index .Form "code" }}"
                             inputmode="numeric"
                             maxlength="6"
+                            class="{{ if index .FormErrors "code" }}input-error{{ end }}"
                             required
                         >
+                        {{ with index .FormErrors "code" }}
+                            <small class="field-error">{{ . }}</small>
+                        {{ end }}
                     </label>
 
                     <button type="submit" class="btn btn-secondary btn-block">
@@ -91,6 +91,7 @@
                     </button>
                 </form>
             </article>
+            {{ end }}
         </div>
     </div>
 </section>

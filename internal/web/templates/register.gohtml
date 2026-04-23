@@ -1,121 +1,146 @@
-{{ define "content"  }}
+{{ define "content" }}
 <section class="auth-section">
     <div class="auth-layout">
         <div class="auth-intro">
             <span class="eyebrow">Регистрация пользователя</span>
             <h1>Создай учётную запись для работы с системой мероприятий</h1>
-            <p class="auth-text">
-                После регистрации первый пользователь автоматически получит права администратора.
-                Это позволит сразу перейти к управлению мероприятиями и настройке системы.
-            </p>
-
-            <div class="auth-features">
-                <div class="feature-item">
-                    <span class="feature-badge">A</span>
-                    <div>
-                        <h3>Первый пользователь</h3>
-                        <p>Первый зарегистрированный аккаунт получает роль администратора.</p>
-                    </div>
-                </div>
-
-                <div class="feature-item">
-                    <span class="feature-badge">B</span>
-                    <div>
-                        <h3>Быстрый старт</h3>
-                        <p>После этого можно будет перейти к управлению мероприятиями, площадками и оборудованием.</p>
-                    </div>
-                </div>
-            </div>
         </div>
 
-        <article class="auth-card auth-card-wide">
-            <div class="card-head">
-                <span class="card-step">Новый аккаунт</span>
-                <h2>Заполни данные пользователя</h2>
-                <p>Поля имя и email обязательны. Остальные можно дополнить сразу.</p>
-            </div>
+        <div class="auth-card-stack">
+            <article class="auth-card">
+                <div class="card-head">
+                    <span class="card-step">Шаг 1</span>
+                    <h2>Заполни данные пользователя</h2>
+                    <p>Все поля обязательны для регистрации и отправки кода подтверждения.</p>
+                </div>
 
-            <form action="/register" method="post" class="form-grid">
-                <div class="form-row">
+                <form action="/register" method="post" class="form-grid">
+                    <div class="form-row">
+                        <label class="form-field">
+                            <span>Имя</span>
+                            <input
+                                type="text"
+                                name="name"
+                                placeholder="Владимир"
+                                value="{{ index .Form "name" }}"
+                                class="{{ if index .FormErrors "name" }}input-error{{ end }}"
+                                required
+                            >
+                            {{ with index .FormErrors "name" }}
+                                <small class="field-error">{{ . }}</small>
+                            {{ end }}
+                        </label>
+
+                        <label class="form-field">
+                            <span>Возраст</span>
+                            <input
+                                type="number"
+                                name="age"
+                                placeholder="20"
+                                min="1"
+                                value="{{ index .Form "age" }}"
+                                class="{{ if index .FormErrors "age" }}input-error{{ end }}"
+                                required
+                            >
+                            {{ with index .FormErrors "age" }}
+                                <small class="field-error">{{ . }}</small>
+                            {{ end }}
+                        </label>
+                    </div>
+
+                    <div class="form-row">
+                        <label class="form-field">
+                            <span>Email</span>
+                            <input
+                                type="email"
+                                name="email"
+                                placeholder="you@example.com"
+                                value="{{ index .Form "email" }}"
+                                class="{{ if index .FormErrors "email" }}input-error{{ end }}"
+                                required
+                            >
+                            {{ with index .FormErrors "email" }}
+                                <small class="field-error">{{ . }}</small>
+                            {{ end }}
+                        </label>
+
+                        <label class="form-field">
+                            <span>Пароль</span>
+                            <input
+                                type="password"
+                                name="password"
+                                placeholder="Минимум 8 символов"
+                                value="{{ index .Form "password" }}"
+                                class="{{ if index .FormErrors "password" }}input-error{{ end }}"
+                                required
+                            >
+                            {{ with index .FormErrors "password" }}
+                                <small class="field-error">{{ . }}</small>
+                            {{ end }}
+                        </label>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block">
+                        Получить код подтверждения
+                    </button>
+                </form>
+            </article>
+
+            {{ if .NeedsCode }}
+            <article class="auth-card auth-card-muted">
+                <div class="card-head">
+                    <span class="card-step">Шаг 2</span>
+                    <h2>Подтверди регистрацию</h2>
+                    <p>
+                        Введи 6-значный код, который был отправлен на
+                        <strong>{{ .MaskedEmail }}</strong>.
+                    </p>
+                    {{ if .CountdownText }}
+                        <p class="otp-hint">{{ .CountdownText }}</p>
+                    {{ end }}
+                </div>
+
+                <form action="/register/verify" method="post" class="form-grid">
+                    <input type="hidden" name="name" value="{{ index .Form "name" }}">
+                    <input type="hidden" name="age" value="{{ index .Form "age" }}">
+                    <input type="hidden" name="email" value="{{ index .Form "email" }}">
+                    <input type="hidden" name="password" value="{{ index .Form "password" }}">
+
                     <label class="form-field">
-                        <span>Имя</span>
+                        <span>Код подтверждения</span>
                         <input
                             type="text"
-                            name="name"
-                            placeholder="Владимир"
-                            value="{{ index .Form "name" }}"
+                            name="code"
+                            placeholder="123456"
+                            value="{{ index .Form "code" }}"
+                            inputmode="numeric"
+                            maxlength="6"
+                            class="{{ if index .FormErrors "code" }}input-error{{ end }}"
                             required
                         >
+                        {{ with index .FormErrors "code" }}
+                            <small class="field-error">{{ . }}</small>
+                        {{ end }}
                     </label>
 
-                    <label class="form-field">
-                        <span>Возраст</span>
-                        <input
-                            type="number"
-                            name="age"
-                            placeholder="25"
-                            min="0"
-                            value="{{ index .Form "age" }}"
-                        >
-                    </label>
-                </div>
+                    <button type="submit" class="btn btn-primary btn-block">
+                        Завершить регистрацию
+                    </button>
+                </form>
 
-                <div class="form-row">
-                    <label class="form-field">
-                        <span>Email</span>
-                        <input
-                            type="email"
-                            name="email"
-                            placeholder="you@example.com"
-                            value="{{ index .Form "email" }}"
-                            required
-                        >
-                    </label>
+                <form action="/register/resend" method="post" class="form-grid">
+                    <input type="hidden" name="name" value="{{ index .Form "name" }}">
+                    <input type="hidden" name="age" value="{{ index .Form "age" }}">
+                    <input type="hidden" name="email" value="{{ index .Form "email" }}">
+                    <input type="hidden" name="password" value="{{ index .Form "password" }}">
 
-                    <label class="form-field">
-                        <span>Телефон</span>
-                        <input
-                            type="text"
-                            name="phone"
-                            placeholder="+371 ..."
-                            value="{{ index .Form "phone" }}"
-                        >
-                    </label>
-                </div>
-
-                <button type="submit" class="btn btn-primary btn-block">
-                    Зарегистрировать пользователя
-                </button>
-            </form>
-
-            {{ if .User }}
-            <div class="result-card">
-                <h3>Пользователь создан</h3>
-                <div class="result-grid">
-                    <div class="result-item">
-                        <span>ID</span>
-                        <strong>{{ .User.ID }}</strong>
-                    </div>
-                    <div class="result-item">
-                        <span>Имя</span>
-                        <strong>{{ .User.Name }}</strong>
-                    </div>
-                    <div class="result-item">
-                        <span>Email</span>
-                        <strong>{{ .User.Email }}</strong>
-                    </div>
-                    <div class="result-item">
-                        <span>Телефон</span>
-                        <strong>{{ .User.Phone }}</strong>
-                    </div>
-                    <div class="result-item">
-                        <span>Роль</span>
-                        <strong>{{ .User.Role }}</strong>
-                    </div>
-                </div>
-            </div>
+                    <button type="submit" class="btn btn-secondary btn-block">
+                        Отправить код ещё раз
+                    </button>
+                </form>
+            </article>
             {{ end }}
-        </article>
+        </div>
     </div>
 </section>
 {{ end }}

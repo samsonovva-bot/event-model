@@ -15,7 +15,7 @@ type User struct {
 	Name          string
 	Age           int
 	Email         string
-	Phone         string
+	PasswordHash  string
 	QuantityEvent int
 	Experience    int
 	Role          Role

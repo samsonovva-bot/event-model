@@ -1,45 +1,55 @@
 package config
 
 import (
-	"myapp/pkg/logger"
 	"sync"
+
+	"myapp/pkg/logger"
 
 	"github.com/ilyakaznacheev/cleanenv"
 )
 
 type Config struct {
-	Isdebug *bool `yaml:"is_debug"`
+	Isdebug bool `yaml:"isdebug"`
 	Listen  struct {
 		Type   string `yaml:"type"`
-		BindId string `yaml:"bind_id"`
+		BindId string `yaml:"bindid"`
 		Port   string `yaml:"port"`
 	} `yaml:"listen"`
 	Storge StorageConfig `yaml:"storage"`
+	SMTP   SMTPConfig    `yaml:"smtp"`
 }
 
 type StorageConfig struct {
-	Host     string `json:"host"`
-	Port     string `json:"port"`
-	Database string `json:"database"`
-	Username string `json:"username"`
-	Password string `json:"password"`
+	Host     string `yaml:"host"`
+	Port     string `yaml:"port"`
+	Database string `yaml:"database"`
+	Username string `yaml:"username"`
+	Password string `yaml:"password"`
 }
 
-var instance *Config
+type SMTPConfig struct {
+	Host     string `yaml:"host"`
+	Port     int    `yaml:"port"`
+	Username string `yaml:"username"`
+	Password string `yaml:"password"`
+	From     string `yaml:"from"`
+}
+
+var instance Config
 var once sync.Once
 
-func GetConfig() *Config {
+func GetConfig() Config {
 	once.Do(func() {
 		loger := logger.GetLogger()
-
 		loger.Info("read application config")
-		instance = &Config{}
-		err := cleanenv.ReadConfig("config.yml", instance)
+
+		err := cleanenv.ReadConfig("config.yml", &instance)
 		if err != nil {
-			cleanenv.GetDescription(instance, nil)
-			loger.Info()
+			help, _ := cleanenv.GetDescription(&instance, nil)
+			loger.Info(help)
 			loger.Fatal(err)
 		}
 	})
+
 	return instance
 }

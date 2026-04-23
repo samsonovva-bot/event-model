@@ -102,9 +102,9 @@ func validateUser(user *User, checkID bool) error {
 		return errors.New("invalid email format")
 	}
 
-	user.Phone = strings.TrimSpace(user.Phone)
-	if user.Phone == "" {
-		return errors.New("user phone is required")
+	user.PasswordHash = strings.TrimSpace(user.PasswordHash)
+	if user.PasswordHash == "" {
+		return errors.New("user password is required")
 	}
 
 	if user.QuantityEvent < 0 {

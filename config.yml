@@ -10,3 +10,9 @@ storage:
   database: event_model
   username: vladimirsamsonov
   password: 209550
+smtp:
+  host: smtp.gmail.com
+  port: 465
+  username: samsonov2006va@gmail.com
+  password: pwqtyjqhhzbyjtel
+  from: samsonov2006va@gmail.com

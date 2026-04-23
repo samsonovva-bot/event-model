@@ -2,9 +2,12 @@ package users
 
 import (
 	"context"
+	"errors"
 
+	"myapp/internal/events/common"
 	"myapp/pkg/logger"
 
+	"github.com/jackc/pgx/v4"
 	"github.com/jackc/pgx/v4/pgxpool"
 )
 
@@ -24,7 +27,7 @@ func NewDB(client *pgxpool.Pool, log *logger.Logger) *DB {
 
 func (db *DB) Create(ctx context.Context, user *User) error {
 	query := `
-		INSERT INTO users (name, age, email, phone, quantity_event, experience, role)
+		INSERT INTO users (name, age, email, password_hash, quantity_event, experience, role)
 		VALUES ($1, $2, $3, $4, $5, $6, $7)
 		RETURNING id, created_at, updated_at
 	`
@@ -37,7 +40,7 @@ func (db *DB) Create(ctx context.Context, user *User) error {
 		user.Name,
 		user.Age,
 		user.Email,
-		user.Phone,
+		user.PasswordHash,
 		user.QuantityEvent,
 		user.Experience,
 		user.Role,
@@ -56,7 +59,7 @@ func (db *DB) Create(ctx context.Context, user *User) error {
 
 func (db *DB) GetByID(ctx context.Context, id int64) (*User, error) {
 	query := `
-		SELECT id, name, age, email, phone, quantity_event, experience, role, created_at, updated_at
+		SELECT id, name, age, email, password_hash, quantity_event, experience, role, created_at, updated_at
 		FROM users
 		WHERE id = $1
 	`
@@ -68,7 +71,7 @@ func (db *DB) GetByID(ctx context.Context, id int64) (*User, error) {
 		&user.Name,
 		&user.Age,
 		&user.Email,
-		&user.Phone,
+		&user.PasswordHash,
 		&user.QuantityEvent,
 		&user.Experience,
 		&user.Role,
@@ -85,7 +88,7 @@ func (db *DB) GetByID(ctx context.Context, id int64) (*User, error) {
 
 func (db *DB) GetByEmail(ctx context.Context, email string) (*User, error) {
 	query := `
-		SELECT id, name, age, email, phone, quantity_event, experience, role, created_at, updated_at
+		SELECT id, name, age, email, password_hash, quantity_event, experience, role, created_at, updated_at
 		FROM users
 		WHERE email = $1
 	`
@@ -97,7 +100,7 @@ func (db *DB) GetByEmail(ctx context.Context, email string) (*User, error) {
 		&user.Name,
 		&user.Age,
 		&user.Email,
-		&user.Phone,
+		&user.PasswordHash,
 		&user.QuantityEvent,
 		&user.Experience,
 		&user.Role,
@@ -105,6 +108,10 @@ func (db *DB) GetByEmail(ctx context.Context, email string) (*User, error) {
 		&user.UpdatedAt,
 	)
 	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil, common.ErrNotFound
+		}
+
 		db.log.WithError(err).WithField("email", email).Error("get user by email failed")
 		return nil, err
 	}
@@ -114,7 +121,7 @@ func (db *DB) GetByEmail(ctx context.Context, email string) (*User, error) {
 
 func (db *DB) List(ctx context.Context) ([]User, error) {
 	query := `
-		SELECT id, name, age, email, phone, quantity_event, experience, role, created_at, updated_at
+		SELECT id, name, age, email, password_hash, quantity_event, experience, role, created_at, updated_at
 		FROM users
 		ORDER BY id ASC
 	`
@@ -136,7 +143,7 @@ func (db *DB) List(ctx context.Context) ([]User, error) {
 			&user.Name,
 			&user.Age,
 			&user.Email,
-			&user.Phone,
+			&user.PasswordHash,
 			&user.QuantityEvent,
 			&user.Experience,
 			&user.Role,
@@ -165,7 +172,7 @@ func (db *DB) Update(ctx context.Context, user *User) error {
 		SET name = $1,
 			age = $2,
 			email = $3,
-			phone = $4,
+			password_hash = $4,
 			quantity_event = $5,
 			experience = $6,
 			role = $7,
@@ -180,7 +187,7 @@ func (db *DB) Update(ctx context.Context, user *User) error {
 		user.Name,
 		user.Age,
 		user.Email,
-		user.Phone,
+		user.PasswordHash,
 		user.QuantityEvent,
 		user.Experience,
 		user.Role,

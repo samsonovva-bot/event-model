@@ -11,12 +11,23 @@
     <div class="page-shell">
         <header class="site-header">
             <div class="container header-inner">
-                <a href="/" class="brand">Event Model</a>
+                {{ if .IsAuthorized }}
+                    <a href="/" class="brand">Event Model</a>
+                {{ else }}
+                    <div class="brand">Event Model</div>
+                {{ end }}
 
                 <nav class="main-nav">
-                    <a href="/" class="{{ if eq .Page "home" }}active{{ end }}">Главная</a>
-                    <a href="/login" class="{{ if eq .Page "login" }}active{{ end }}">Вход</a>
-                    <a href="/register" class="{{ if eq .Page "register" }}active{{ end }}">Регистрация</a>
+                    {{ if .IsAuthorized }}
+                        <a href="/profile" class="{{ if eq .Page "profile" }}active{{ end }}">Профиль</a>
+
+                        <form action="/logout" method="post" class="nav-inline-form">
+                            <button type="submit" class="nav-link-button">Выйти</button>
+                        </form>
+                    {{ else }}
+                        <a href="/login" class="{{ if eq .Page "login" }}active{{ end }}">Вход</a>
+                        <a href="/register" class="{{ if eq .Page "register" }}active{{ end }}">Регистрация</a>
+                    {{ end }}
                 </nav>
             </div>
         </header>

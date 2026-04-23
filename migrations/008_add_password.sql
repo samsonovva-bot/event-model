@@ -1,0 +1,7 @@
+BEGIN;
+
+ALTER TABLE users
+    DROP COLUMN IF EXISTS phone,
+    ADD COLUMN password_hash TEXT NOT NULL;
+
+COMMIT;

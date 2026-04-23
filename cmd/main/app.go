@@ -3,19 +3,19 @@ package main
 import (
 	"context"
 	"fmt"
+	authotp "myapp/internal/auth_otp"
+	"myapp/internal/config"
+	apphandlers "myapp/internal/handlers"
+	"myapp/internal/users"
+	webhandlers "myapp/internal/web/handlers"
+	postgressql "myapp/pkg/client/postgressql"
+	"myapp/pkg/logger"
 	"net"
 	"net/http"
 	"os"
 	"path"
 	"path/filepath"
 	"time"
-
-	"myapp/internal/config"
-	apphandlers "myapp/internal/handlers"
-	"myapp/internal/users"
-	webhandlers "myapp/internal/web/handlers"
-	postgressql "myapp/pkg/client/postgressql" // замени путь, если postgres.go лежит в другом пакете
-	"myapp/pkg/logger"
 
 	"github.com/julienschmidt/httprouter"
 )
@@ -38,9 +38,18 @@ func main() {
 	userRepo := users.NewDB(db, loger)
 	userService := users.NewService(userRepo, loger)
 
+	otpRepo := authotp.NewDB(db, loger)
+	otpService := authotp.NewService(otpRepo, loger)
+
 	registeredHandlers := []apphandlers.Handler{
 		users.NewHandler(loger),
-		webhandlers.NewHandler(userService, loger),
+		webhandlers.NewHandler(userService, otpService, loger, webhandlers.MailConfig{
+			Host:     cfg.SMTP.Host,
+			Port:     cfg.SMTP.Port,
+			Username: cfg.SMTP.Username,
+			Password: cfg.SMTP.Password,
+			From:     cfg.SMTP.From,
+		}),
 	}
 
 	for _, handler := range registeredHandlers {
@@ -48,10 +57,11 @@ func main() {
 	}
 
 	loger.Info("handlers registered")
+
 	start(router, cfg)
 }
 
-func start(router *httprouter.Router, cfg *config.Config) {
+func start(router *httprouter.Router, cfg config.Config) {
 	loger := logger.GetLogger()
 	loger.Info("start application")
 
