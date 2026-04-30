@@ -20,7 +20,7 @@
                 <nav class="main-nav">
                     {{ if .IsAuthorized }}
                         <a href="/profile" class="{{ if eq .Page "profile" }}active{{ end }}">Профиль</a>
-
+                        <a href="/menu" class="{{ if eq .Page "menu" }}active{{ end }}">Меню</a> 
                         <form action="/logout" method="post" class="nav-inline-form">
                             <button type="submit" class="nav-link-button">Выйти</button>
                         </form>

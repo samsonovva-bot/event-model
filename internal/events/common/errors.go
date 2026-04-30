@@ -45,6 +45,8 @@ var (
 	ErrMenuItemTypeRequired        = errors.New("menu item type is required")
 	ErrMenuItemIngredientNil       = errors.New("menu item ingredient is nil")
 	ErrMenuItemIngredientIDInvalid = errors.New("invalid menu item ingredient id")
+	ErrMenuCategoryIDInvalid       = errors.New("menu category id invalid")
+	ErrMenuCategoryNil             = errors.New("menu category is nil")
 
 	// Venue-specific
 	ErrVenueNil             = errors.New("venue is nil")

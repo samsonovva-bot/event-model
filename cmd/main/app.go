@@ -5,6 +5,7 @@ import (
 	"fmt"
 	authotp "myapp/internal/auth_otp"
 	"myapp/internal/config"
+	menu "myapp/internal/events/menu"
 	apphandlers "myapp/internal/handlers"
 	"myapp/internal/users"
 	webhandlers "myapp/internal/web/handlers"
@@ -41,15 +42,25 @@ func main() {
 	otpRepo := authotp.NewDB(db, loger)
 	otpService := authotp.NewService(otpRepo, loger)
 
+	menuRepo := menu.NewStore(db)
+	menuService := menu.NewService(
+		menuRepo,
+		menuRepo,
+		menuRepo,
+		menuRepo,
+		loger,
+	)
+
 	registeredHandlers := []apphandlers.Handler{
 		users.NewHandler(loger),
-		webhandlers.NewHandler(userService, otpService, loger, webhandlers.MailConfig{
+		webhandlers.NewHandler(userService, otpService, menuService, loger, webhandlers.MailConfig{
 			Host:     cfg.SMTP.Host,
 			Port:     cfg.SMTP.Port,
 			Username: cfg.SMTP.Username,
 			Password: cfg.SMTP.Password,
 			From:     cfg.SMTP.From,
 		}),
+		menu.NewHandler(menuService, *userService, loger),
 	}
 
 	for _, handler := range registeredHandlers {

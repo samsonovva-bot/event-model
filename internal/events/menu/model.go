@@ -3,24 +3,28 @@ package menu
 import "time"
 
 type Ingredient struct {
-	ID           int64
-	Name         string
-	Unit         string
-	CurrentPrice float64
-	ProductURL   *string
-	IsActive     bool
-	CreatedBy    int64
-	Status       string
-	ApprovedBy   *int64
-	ApprovedAt   *time.Time
-	CreatedAt    time.Time
-	UpdatedAt    time.Time
+	ID              int64
+	Name            string
+	Unit            string
+	PackageQuantity float64
+	PackagePrice    float64
+	CurrentPrice    float64
+	ProductURL      *string
+	IsActive        bool
+	CreatedBy       int64
+	Status          string
+	ApprovedBy      *int64
+	ApprovedAt      *time.Time
+	CreatedAt       time.Time
+	UpdatedAt       time.Time
 }
 
 type MenuItem struct {
 	ID           int64
 	Name         string
 	ItemType     string
+	CategoryID   int64
+	RecipeText   *string
 	Unit         string
 	CurrentPrice float64
 	ProductURL   *string
@@ -41,4 +45,13 @@ type MenuItemIngredient struct {
 	Quantity     float64
 	CreatedAt    time.Time
 	UpdatedAt    time.Time
+}
+
+type MenuCategory struct {
+	ID        int64
+	Name      string
+	Slug      string
+	Is_active bool
+	CreatedAt time.Time
+	UpdatedAt time.Time
 }

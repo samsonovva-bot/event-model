@@ -518,3 +518,242 @@ select {
     background: rgba(185, 60, 60, 0.08) !important;
     box-shadow: 0 0 0 4px rgba(255, 107, 107, 0.10);
 }
+
+/* Таблица меню */
+.menu-table-card {
+    margin-top: 28px;
+    padding: 24px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--panel);
+}
+
+.menu-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 16px;
+}
+
+.menu-table th,
+.menu-table td {
+    padding: 12px 16px;
+    text-align: left;
+    border-bottom: 1px solid var(--line);
+}
+
+.menu-table th {
+    font-weight: 600;
+    color: var(--text);
+}
+
+.menu-table td {
+    color: var(--text-soft);
+}
+
+/* Модалка рецепта */
+.recipe-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+
+.recipe-modal-dialog {
+    width: 90%;
+    max-width: 1000px;
+    max-height: 80vh;
+    overflow-y: auto;
+    background: var(--panel);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+}
+
+.recipe-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.recipe-grid {
+    display: grid;
+    grid-template-columns: 0.3fr 0.7fr;
+    gap: 24px;
+}
+
+.recipe-text-col textarea {
+    width: 100%;
+    min-height: 300px;
+    padding: 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text);
+    resize: vertical;
+}
+
+.ingredient-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 16px;
+}
+
+.ingredient-table th,
+.ingredient-table td {
+    padding: 8px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--line);
+}
+
+/* Адаптивность */
+@media (max-width: 768px) {
+    .recipe-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.home-section {
+    display: grid;
+    gap: 24px;
+}
+
+.home-hero-card {
+    padding: 28px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--panel);
+    box-shadow: var(--shadow);
+}
+
+.menu-card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.menu-empty-state {
+    text-align: center;
+    color: var(--text-muted);
+    padding: 20px 16px !important;
+}
+
+.form-group {
+    display: grid;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.form-group label {
+    color: var(--text);
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    border: 1px solid var(--line-strong);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.form-group input,
+.form-group select {
+    min-height: 50px;
+    padding: 0 16px;
+}
+
+.form-group textarea {
+    padding: 12px 16px;
+    resize: vertical;
+    min-height: 120px;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    border-color: rgba(124, 156, 255, 0.8);
+    background: rgba(255, 255, 255, 0.06);
+    box-shadow: 0 0 0 4px rgba(124, 156, 255, 0.12);
+}
+
+.form-group select option {
+    color: #111827;
+}
+
+.recipe-fields-block {
+    margin-top: 8px;
+    padding-top: 8px;
+}
+
+.ingredient-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+}
+
+.recipe-modal-body {
+    margin-bottom: 20px;
+}
+
+.recipe-modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+}
+
+.modal-close-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border: 1px solid var(--line-strong);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text);
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.modal-close-btn:hover {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.btn-small {
+    min-height: 38px;
+    padding: 0 14px;
+    font-size: 0.92rem;
+}
+
+@media (max-width: 720px) {
+    .menu-card-head,
+    .ingredient-head,
+    .recipe-modal-footer {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .recipe-modal-dialog {
+        width: min(94vw, 1000px);
+        max-height: 88vh;
+        padding: 18px;
+    }
+}

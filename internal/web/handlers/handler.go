@@ -11,6 +11,7 @@ import (
 	"math/big"
 	authotp "myapp/internal/auth_otp"
 	"myapp/internal/events/common"
+	"myapp/internal/events/menu"
 	apphandlers "myapp/internal/handlers"
 	"myapp/internal/users"
 	"myapp/pkg/logger"
@@ -44,18 +45,55 @@ const (
 	otpMaxResends  = 3
 )
 
+type MenuItemView struct {
+	ID           int64
+	Name         string
+	ItemType     string
+	CategoryID   int64
+	CategoryName string
+	RecipeText   string
+	Unit         string
+	CurrentPrice float64
+	ProductURL   string
+	Description  string
+	IsActive     bool
+	CreatedBy    int64
+	Status       string
+	ApprovedBy   *int64
+	ApprovedAt   *time.Time
+	CreatedAt    time.Time
+	UpdatedAt    time.Time
+	Ingredients  []MenuItemIngredientView
+}
+
+type MenuItemIngredientView struct {
+    IngredientID     int64
+    IngredientName   string
+    IngredientUnit   string
+    Quantity         float64
+    PackageQuantity  float64
+    PackagePrice     float64
+    CurrentPrice     float64
+    ProductURL       string
+}
+
+
 type TemplateData struct {
 	Title         string
 	Page          string
 	Error         string
 	Success       string
 	User          *users.User
+	MenuItems     []*MenuItemView
+	Categories    []*menu.MenuCategory
+	Ingredients   []*menu.Ingredient
 	Form          map[string]string
 	FormErrors    map[string]string
 	NeedsCode     bool
 	MaskedEmail   string
 	CountdownText string
 	IsAuthorized  bool
+	IsAdmin       bool
 }
 
 type MailConfig struct {
@@ -70,13 +108,117 @@ type handler struct {
 	logger      *logger.Logger
 	userService *users.Service
 	otpService  *authotp.Service
+	menuService *menu.Service
 	staticDir   string
 	mail        MailConfig
+}
+
+func buildMenuItemViews(
+	ctx context.Context,
+	menuItems []*menu.MenuItem,
+	categories []*menu.MenuCategory,
+	ingredients []*menu.Ingredient,
+	menuService *menu.Service,
+) []*MenuItemView {
+	categoryByID := make(map[int64]string, len(categories))
+	for _, category := range categories {
+		if category == nil {
+			continue
+		}
+		categoryByID[category.ID] = category.Name
+	}
+
+	ingredientByID := make(map[int64]*menu.Ingredient, len(ingredients))
+	for _, ingredient := range ingredients {
+		if ingredient == nil {
+			continue
+		}
+		ingredientByID[ingredient.ID] = ingredient
+	}
+
+	out := make([]*MenuItemView, 0, len(menuItems))
+
+	for _, item := range menuItems {
+		if item == nil {
+			continue
+		}
+
+		recipeText := ""
+		if item.RecipeText != nil {
+			recipeText = *item.RecipeText
+		}
+
+		productURL := ""
+		if item.ProductURL != nil {
+			productURL = *item.ProductURL
+		}
+
+		description := ""
+		if item.Description != nil {
+			description = *item.Description
+		}
+
+		view := &MenuItemView{
+			ID:           item.ID,
+			Name:         item.Name,
+			ItemType:     strings.ToLower(strings.TrimSpace(item.ItemType)),
+			CategoryID:   item.CategoryID,
+			CategoryName: categoryByID[item.CategoryID],
+			RecipeText:   recipeText,
+			Unit:         item.Unit,
+			CurrentPrice: item.CurrentPrice,
+			ProductURL:   productURL,
+			Description:  description,
+			IsActive:     item.IsActive,
+			CreatedBy:    item.CreatedBy,
+			Status:       item.Status,
+			ApprovedBy:   item.ApprovedBy,
+			ApprovedAt:   item.ApprovedAt,
+			CreatedAt:    item.CreatedAt,
+			UpdatedAt:    item.UpdatedAt,
+			Ingredients:  []MenuItemIngredientView{},
+		}
+
+		ingredientLinks, err := menuService.ListMenuItemIngredients(ctx, item.ID)
+		if err == nil {
+			for _, link := range ingredientLinks {
+				if link == nil {
+					continue
+				}
+
+				ingredientView := MenuItemIngredientView{
+					IngredientID: link.IngredientID,
+					Quantity:     link.Quantity,
+				}
+
+				if ingredient, ok := ingredientByID[link.IngredientID]; ok && ingredient != nil {
+					ingredientView.IngredientName = ingredient.Name
+					ingredientView.IngredientUnit = ingredient.Unit
+					ingredientView.PackageQuantity = ingredient.PackageQuantity
+					ingredientView.PackagePrice = ingredient.PackagePrice
+					ingredientView.CurrentPrice = ingredient.CurrentPrice
+
+					if ingredient.ProductURL != nil {
+						ingredientView.ProductURL = *ingredient.ProductURL
+					} else {
+						ingredientView.ProductURL = ""
+					}
+				}
+
+				view.Ingredients = append(view.Ingredients, ingredientView)
+			}
+		}
+
+		out = append(out, view)
+	}
+
+	return out
 }
 
 func NewHandler(
 	userService *users.Service,
 	otpService *authotp.Service,
+	menuService *menu.Service,
 	loger *logger.Logger,
 	mail MailConfig,
 ) apphandlers.Handler {
@@ -86,6 +228,7 @@ func NewHandler(
 			GetLoggerWithField("domain", "web"),
 		userService: userService,
 		otpService:  otpService,
+		menuService: menuService, // <- ЭТУ СТРОКУ НУЖНО ДОБАВИТЬ
 		staticDir:   filepath.Join("internal", "web", "static"),
 		mail:        mail,
 	}
@@ -107,6 +250,7 @@ func (h *handler) Register(router *httprouter.Router) {
 
 	router.GET(homeURL, h.ShowHome)
 	router.POST(logoutURL, h.Logout)
+	router.GET("/menu", h.ShowMenu)
 }
 
 func (h *handler) ShowProfile(w http.ResponseWriter, r *http.Request, _ httprouter.Params) {
@@ -1166,4 +1310,69 @@ func hashPassword(password string) (string, error) {
 
 func checkPassword(hash, password string) error {
 	return bcrypt.CompareHashAndPassword([]byte(hash), []byte(password))
+}
+
+func (h *handler) ShowMenu(w http.ResponseWriter, r *http.Request, _ httprouter.Params) {
+	cookie, err := r.Cookie(authCookieName)
+	if err != nil || strings.TrimSpace(cookie.Value) == "" {
+		http.Redirect(w, r, loginURL, http.StatusSeeOther)
+		return
+	}
+
+	currentUser, err := h.currentUser(r)
+	if err != nil {
+		h.logger.WithError(err).Warn("failed to load current user from auth cookie")
+		http.Redirect(w, r, loginURL, http.StatusSeeOther)
+		return
+	}
+
+	menuItems, err := h.menuService.ListMenuItems(r.Context(), 100, 0)
+	if err != nil {
+		h.logger.WithError(err).Error("failed to load menu items")
+		menuItems = []*menu.MenuItem{}
+	}
+
+	categories, err := h.menuService.ListMenuCategories(r.Context(), 100, 0)
+	if err != nil {
+		h.logger.WithError(err).Error("failed to load categories")
+		categories = []*menu.MenuCategory{}
+	}
+
+	ingredients, err := h.menuService.ListIngredients(r.Context(), 100, 0)
+	if err != nil {
+		h.logger.WithError(err).Error("failed to load ingredients")
+		ingredients = []*menu.Ingredient{}
+	}
+
+	menuItemViews := buildMenuItemViews(
+		r.Context(),
+		menuItems,
+		categories,
+		ingredients,
+		h.menuService,
+	)
+
+	h.render(w, http.StatusOK, "menu.gohtml", TemplateData{
+		Title:        "Меню",
+		Page:         "menu",
+		IsAuthorized: true,
+		IsAdmin:      strings.ToLower(strings.TrimSpace(string(currentUser.Role))) == "admin",
+		MenuItems:    menuItemViews,
+		Categories:   categories,
+		Ingredients:  ingredients,
+	})
+}
+
+func (h *handler) currentUser(r *http.Request) (*users.User, error) {
+	cookie, err := r.Cookie(authCookieName)
+	if err != nil {
+		return nil, err
+	}
+
+	email := strings.TrimSpace(strings.ToLower(cookie.Value))
+	if email == "" {
+		return nil, http.ErrNoCookie
+	}
+
+	return h.userService.GetByEmail(r.Context(), email)
 }
