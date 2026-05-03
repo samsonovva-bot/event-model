@@ -226,66 +226,75 @@ func (s *Store) GetIngredientByName(ctx context.Context, name string) (*Ingredie
 }
 
 func (s *Store) ListIngredients(ctx context.Context, limit, offset int) ([]*Ingredient, error) {
-	const q = `
-		SELECT
-			id,
-			name,
-			unit,
-			package_quantity,
-			package_price,
-			current_price,
-			product_url,
-			is_active,
-			created_by,
-			status,
-			approved_by,
-			approved_at,
-			created_at,
-			updated_at
-		FROM ingredients
-		ORDER BY id DESC
-		LIMIT $1 OFFSET $2
-	`
+    const q = `
+    SELECT
+        i.id,
+        i.name,
+        i.unit,
+        i.package_quantity,
+        i.package_price,
+        i.current_price,
+        i.product_url,
+        i.is_active,
+        i.created_by,
+        i.status,
+        i.approved_by,
+        i.approved_at,
+        i.created_at,
+        i.updated_at,
+        COUNT(mii.id) AS usage_count
+    FROM ingredients i
+    LEFT JOIN menu_item_ingredients mii ON mii.ingredient_id = i.id
+    GROUP BY
+        i.id, i.name, i.unit, i.package_quantity, i.package_price, i.current_price,
+        i.product_url, i.is_active, i.created_by, i.status, i.approved_by,
+        i.approved_at, i.created_at, i.updated_at
+    ORDER BY i.id DESC
+    LIMIT $1 OFFSET $2
+    `
 
-	rows, err := s.db.Query(ctx, q, limit, offset)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
+    rows, err := s.db.Query(ctx, q, limit, offset)
+    if err != nil {
+        return nil, err
+    }
+    defer rows.Close()
 
-	out := make([]*Ingredient, 0, limit)
-	for rows.Next() {
-		item := &Ingredient{}
-		var productURL sql.NullString
-		var approvedBy sql.NullInt64
-		var approvedAt sql.NullTime
+    out := make([]*Ingredient, 0, limit)
+    for rows.Next() {
+        item := &Ingredient{}
+        var productURL sql.NullString
+        var approvedBy sql.NullInt64
+        var approvedAt sql.NullTime
 
-		if err := rows.Scan(
-			&item.ID,
-			&item.Name,
-			&item.Unit,
-			&item.PackageQuantity,
-			&item.PackagePrice,
-			&item.CurrentPrice,
-			&productURL,
-			&item.IsActive,
-			&item.CreatedBy,
-			&item.Status,
-			&approvedBy,
-			&approvedAt,
-			&item.CreatedAt,
-			&item.UpdatedAt,
-		); err != nil {
-			return nil, err
-		}
+        if err := rows.Scan(
+            &item.ID,
+            &item.Name,
+            &item.Unit,
+            &item.PackageQuantity,
+            &item.PackagePrice,
+            &item.CurrentPrice,
+            &productURL,
+            &item.IsActive,
+            &item.CreatedBy,
+            &item.Status,
+            &approvedBy,
+            &approvedAt,
+            &item.CreatedAt,
+            &item.UpdatedAt,
+            &item.UsageCount,
+        ); err != nil {
+            return nil, err
+        }
 
-		item.ProductURL = fromNullString(productURL)
-		item.ApprovedBy = fromNullInt64(approvedBy)
-		item.ApprovedAt = fromNullTime(approvedAt)
-		out = append(out, item)
-	}
+        item.ProductURL = fromNullString(productURL)
+        item.ApprovedBy = fromNullInt64(approvedBy)
+        item.ApprovedAt = fromNullTime(approvedAt)
+        item.IsUsed = item.UsageCount > 0
 
-	return out, rows.Err()
+        out = append(out, item)
+    }
+
+    return out, rows.Err()
 }
 
 func (s *Store) UpdateIngredient(ctx context.Context, item *Ingredient) error {

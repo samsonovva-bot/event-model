@@ -25,6 +25,10 @@ type createCategoryRequest struct {
 	Name string `json:"name"`
 }
 
+type bulkDeleteIngredientsRequest struct {
+    IDs []int64 `json:"ids"`
+}
+
 type createIngredientRequest struct {
 	IngredientID    *int64   `json:"ingredient_id"`
 	IngredientName  *string  `json:"ingredient_name"`
@@ -83,6 +87,14 @@ type batchCreateMenuItemsRequest struct {
 	Items       []batchItemInput `json:"items"`
 }
 
+type updateIngredientRequest struct {
+    Name            string  `json:"name"`
+    Unit            string  `json:"unit"`
+    PackageQuantity float64 `json:"package_quantity"`
+    PackagePrice    float64 `json:"package_price"`
+    ProductURL      string  `json:"product_url"`
+}
+
 func NewHandler(service *Service, userService users.Service, log *logger.Logger) *Handler {
 	return &Handler{
 		service:     service,
@@ -108,6 +120,11 @@ func (h *Handler) Register(router *httprouter.Router) {
 	router.POST("/menu/items/batch", h.BatchCreateMenuItems)
 	router.PUT("/menu/items/:id", h.UpdateMenuItem)
 	router.DELETE("/menu/items/:id", h.DeleteMenuItem)
+
+	router.PUT("/menu/ingredients/:id", h.UpdateIngredient)
+    router.DELETE("/menu/ingredients/:id", h.DeleteIngredient)
+
+	router.POST("/menu/ingredients/bulk-delete", h.BulkDeleteIngredients)
 }
 
 func (h *Handler) requireAdmin(w http.ResponseWriter, r *http.Request) (*users.User, bool) {
@@ -649,4 +666,117 @@ func (h *Handler) currentUser(r *http.Request) (*users.User, error) {
 	}
 
 	return h.userService.GetByEmail(r.Context(), email)
+}
+
+func (h *Handler) UpdateIngredient(w http.ResponseWriter, r *http.Request, ps httprouter.Params) {
+    currentUser, ok := h.requireAdmin(w, r)
+    if !ok {
+        return
+    }
+
+    idRaw := ps.ByName("id")
+    id, err := strconv.ParseInt(idRaw, 10, 64)
+    if err != nil || id <= 0 {
+        writeJSON(w, http.StatusBadRequest, map[string]any{
+            "error": "invalid ingredient id",
+        })
+        return
+    }
+
+    var req updateIngredientRequest
+    if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+        writeJSON(w, http.StatusBadRequest, map[string]any{
+            "error": "invalid json body",
+        })
+        return
+    }
+
+    ingredient := &Ingredient{
+        ID:              id,
+        Name:            strings.TrimSpace(req.Name),
+        Unit:            strings.TrimSpace(req.Unit),
+        PackageQuantity: req.PackageQuantity,
+        PackagePrice:    req.PackagePrice,
+        CreatedBy:       currentUser.ID,
+        IsActive:        true,
+    }
+
+    if strings.TrimSpace(req.ProductURL) != "" {
+        productURL := strings.TrimSpace(req.ProductURL)
+        ingredient.ProductURL = &productURL
+    }
+
+    if err := h.service.UpdateIngredient(r.Context(), ingredient); err != nil {
+        h.log.WithError(err).Error("update ingredient failed")
+        writeJSON(w, http.StatusBadRequest, map[string]any{
+            "error": err.Error(),
+        })
+        return
+    }
+
+    writeJSON(w, http.StatusOK, map[string]any{
+        "message": "ingredient updated",
+        "id":      id,
+    })
+}
+
+func (h *Handler) DeleteIngredient(w http.ResponseWriter, r *http.Request, ps httprouter.Params) {
+    if _, ok := h.requireAdmin(w, r); !ok {
+        return
+    }
+
+    idRaw := ps.ByName("id")
+    id, err := strconv.ParseInt(idRaw, 10, 64)
+    if err != nil || id <= 0 {
+        writeJSON(w, http.StatusBadRequest, map[string]any{
+            "error": "invalid ingredient id",
+        })
+        return
+    }
+
+    if err := h.service.DeleteIngredient(r.Context(), id); err != nil {
+        h.log.WithError(err).Error("delete ingredient failed")
+        writeJSON(w, http.StatusBadRequest, map[string]any{
+            "error": err.Error(),
+        })
+        return
+    }
+
+    writeJSON(w, http.StatusOK, map[string]any{
+        "message": fmt.Sprintf("ingredient %d deleted", id),
+    })
+}
+
+func (h *Handler) BulkDeleteIngredients(w http.ResponseWriter, r *http.Request, _ httprouter.Params) {
+    if _, ok := h.requireAdmin(w, r); !ok {
+        return
+    }
+
+    var req bulkDeleteIngredientsRequest
+    if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+        writeJSON(w, http.StatusBadRequest, map[string]any{
+            "error": "invalid json body",
+        })
+        return
+    }
+
+    deletedIDs, blockedIDs, err := h.service.DeleteIngredients(r.Context(), req.IDs)
+    if err != nil {
+        h.log.WithError(err).Error("bulk delete ingredients failed")
+        writeJSON(w, http.StatusBadRequest, map[string]any{
+            "error": err.Error(),
+        })
+        return
+    }
+
+    message := fmt.Sprintf("Удалено: %d", len(deletedIDs))
+    if len(blockedIDs) > 0 {
+        message += fmt.Sprintf(". Не удалено: %d (используются в меню)", len(blockedIDs))
+    }
+
+    writeJSON(w, http.StatusOK, map[string]any{
+        "message":     message,
+        "deleted_ids": deletedIDs,
+        "blocked_ids": blockedIDs,
+    })
 }

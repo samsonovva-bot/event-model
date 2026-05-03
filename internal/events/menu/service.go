@@ -5,7 +5,7 @@ import (
 	"errors"
 	"strings"
 	"unicode"
-
+	"github.com/jackc/pgconn"
 	"myapp/internal/events/common"
 	"myapp/pkg/logger"
 )
@@ -298,12 +298,22 @@ func (s *Service) UpdateIngredient(ctx context.Context, item *Ingredient) error 
 }
 
 func (s *Service) DeleteIngredient(ctx context.Context, id int64) error {
-	if id <= 0 {
-		return common.ErrIngredientIDInvalid
-	}
+    if id <= 0 {
+        return common.ErrIngredientIDInvalid
+    }
 
-	s.log.WithField("ingredient_id", id).Info("service delete ingredient")
-	return s.ingredientRepo.DeleteIngredient(ctx, id)
+    s.log.WithField("ingredient_id", id).Info("service delete ingredient")
+
+    err := s.ingredientRepo.DeleteIngredient(ctx, id)
+    if err == nil {
+        return nil
+    }
+
+    if isForeignKeyViolation(err) {
+        return errors.New("Ингредиент нельзя удалить: он уже используется в одной или нескольких позициях меню")
+    }
+
+    return err
 }
 
 func (s *Service) CreateMenuItem(ctx context.Context, item *MenuItem) error {
@@ -782,4 +792,39 @@ func normalizeIngredientName(name string) string {
 	name = strings.Trim(name, `'`)
 	name = strings.Join(strings.Fields(name), " ")
 	return name
+}
+
+func isForeignKeyViolation(err error) bool {
+    var pgErr *pgconn.PgError
+    if errors.As(err, &pgErr) {
+        return pgErr.Code == "23503"
+    }
+    return false
+}
+
+func (s *Service) DeleteIngredients(ctx context.Context, ids []int64) (deletedIDs []int64, blockedIDs []int64, err error) {
+    if len(ids) == 0 {
+        return nil, nil, errors.New("не выбрано ни одного ингредиента")
+    }
+
+    for _, id := range ids {
+        if id <= 0 {
+            continue
+        }
+
+        delErr := s.ingredientRepo.DeleteIngredient(ctx, id)
+        if delErr == nil {
+            deletedIDs = append(deletedIDs, id)
+            continue
+        }
+
+        if isForeignKeyViolation(delErr) {
+            blockedIDs = append(blockedIDs, id)
+            continue
+        }
+
+        return deletedIDs, blockedIDs, delErr
+    }
+
+    return deletedIDs, blockedIDs, nil
 }

@@ -17,6 +17,9 @@ type Ingredient struct {
 	ApprovedAt      *time.Time
 	CreatedAt       time.Time
 	UpdatedAt       time.Time
+
+	IsUsed     bool
+    UsageCount int
 }
 
 type MenuItem struct {

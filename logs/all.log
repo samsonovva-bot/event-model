@@ -432,3 +432,81 @@ time="2026-04-30T18:26:28+03:00" level=info msg="handlers registered" func="main
 time="2026-04-30T18:26:28+03:00" level=info msg="start application" func="main.start()" file="app.go, 77"
 time="2026-04-30T18:26:28+03:00" level=info msg="listen tcp" func="main.start()" file="app.go, 95"
 time="2026-04-30T18:26:28+03:00" level=info msg="server is listening :8080" func="main.start()" file="app.go, 97"
+time="2026-04-30T19:15:12+03:00" level=info msg="create router" func="main.main()" file="app.go, 26"
+time="2026-04-30T19:15:12+03:00" level=info msg="read application config" func="myapp/internal/config.GetConfig.func1()" file="config.go, 44"
+time="2026-04-30T19:15:12+03:00" level=info msg="handlers registered" func="main.main()" file="app.go, 70"
+time="2026-04-30T19:15:12+03:00" level=info msg="start application" func="main.start()" file="app.go, 77"
+time="2026-04-30T19:15:12+03:00" level=info msg="listen tcp" func="main.start()" file="app.go, 95"
+time="2026-04-30T19:15:12+03:00" level=info msg="server is listening :8080" func="main.start()" file="app.go, 97"
+time="2026-04-30T19:16:49+03:00" level=info msg="service update ingredient" func="myapp/internal/events/menu.(*Service).UpdateIngredient()" file="service.go, 296" domain=events ingredient_id=21 layer=service module=menu
+time="2026-04-30T19:19:24+03:00" level=info msg="service delete ingredient" func="myapp/internal/events/menu.(*Service).DeleteIngredient()" file="service.go, 305" domain=events ingredient_id=21 layer=service module=menu
+time="2026-04-30T19:19:24+03:00" level=error msg="delete ingredient failed" func="myapp/internal/events/menu.(*Handler).DeleteIngredient()" file="handler.go, 732" domain=events error="ERROR: update or delete on table \"ingredients\" violates foreign key constraint \"menu_item_ingredients_ingredient_id_fkey\" on table \"menu_item_ingredients\" (SQLSTATE 23503)" layer=handler module=menu
+time="2026-04-30T19:20:33+03:00" level=info msg="service delete ingredient" func="myapp/internal/events/menu.(*Service).DeleteIngredient()" file="service.go, 305" domain=events ingredient_id=16 layer=service module=menu
+time="2026-04-30T19:20:43+03:00" level=info msg="service delete ingredient" func="myapp/internal/events/menu.(*Service).DeleteIngredient()" file="service.go, 305" domain=events ingredient_id=17 layer=service module=menu
+time="2026-04-30T19:20:49+03:00" level=info msg="service delete ingredient" func="myapp/internal/events/menu.(*Service).DeleteIngredient()" file="service.go, 305" domain=events ingredient_id=21 layer=service module=menu
+time="2026-04-30T19:20:49+03:00" level=error msg="delete ingredient failed" func="myapp/internal/events/menu.(*Handler).DeleteIngredient()" file="handler.go, 732" domain=events error="ERROR: update or delete on table \"ingredients\" violates foreign key constraint \"menu_item_ingredients_ingredient_id_fkey\" on table \"menu_item_ingredients\" (SQLSTATE 23503)" layer=handler module=menu
+time="2026-04-30T19:20:53+03:00" level=info msg="service delete ingredient" func="myapp/internal/events/menu.(*Service).DeleteIngredient()" file="service.go, 305" domain=events ingredient_id=20 layer=service module=menu
+time="2026-04-30T19:20:53+03:00" level=error msg="delete ingredient failed" func="myapp/internal/events/menu.(*Handler).DeleteIngredient()" file="handler.go, 732" domain=events error="ERROR: update or delete on table \"ingredients\" violates foreign key constraint \"menu_item_ingredients_ingredient_id_fkey\" on table \"menu_item_ingredients\" (SQLSTATE 23503)" layer=handler module=menu
+time="2026-04-30T19:20:59+03:00" level=info msg="service delete ingredient" func="myapp/internal/events/menu.(*Service).DeleteIngredient()" file="service.go, 305" domain=events ingredient_id=19 layer=service module=menu
+time="2026-04-30T19:20:59+03:00" level=error msg="delete ingredient failed" func="myapp/internal/events/menu.(*Handler).DeleteIngredient()" file="handler.go, 732" domain=events error="ERROR: update or delete on table \"ingredients\" violates foreign key constraint \"menu_item_ingredients_ingredient_id_fkey\" on table \"menu_item_ingredients\" (SQLSTATE 23503)" layer=handler module=menu
+time="2026-04-30T19:21:03+03:00" level=info msg="service delete ingredient" func="myapp/internal/events/menu.(*Service).DeleteIngredient()" file="service.go, 305" domain=events ingredient_id=18 layer=service module=menu
+time="2026-04-30T19:21:03+03:00" level=error msg="delete ingredient failed" func="myapp/internal/events/menu.(*Handler).DeleteIngredient()" file="handler.go, 732" domain=events error="ERROR: update or delete on table \"ingredients\" violates foreign key constraint \"menu_item_ingredients_ingredient_id_fkey\" on table \"menu_item_ingredients\" (SQLSTATE 23503)" layer=handler module=menu
+time="2026-04-30T19:21:07+03:00" level=info msg="service delete ingredient" func="myapp/internal/events/menu.(*Service).DeleteIngredient()" file="service.go, 305" domain=events ingredient_id=14 layer=service module=menu
+time="2026-04-30T19:21:14+03:00" level=info msg="service delete ingredient" func="myapp/internal/events/menu.(*Service).DeleteIngredient()" file="service.go, 305" domain=events ingredient_id=1 layer=service module=menu
+time="2026-04-30T19:21:20+03:00" level=info msg="service delete ingredient" func="myapp/internal/events/menu.(*Service).DeleteIngredient()" file="service.go, 305" domain=events ingredient_id=3 layer=service module=menu
+time="2026-04-30T19:27:16+03:00" level=info msg="create router" func="main.main()" file="app.go, 26"
+time="2026-04-30T19:27:16+03:00" level=info msg="read application config" func="myapp/internal/config.GetConfig.func1()" file="config.go, 44"
+time="2026-04-30T19:27:16+03:00" level=info msg="handlers registered" func="main.main()" file="app.go, 70"
+time="2026-04-30T19:27:16+03:00" level=info msg="start application" func="main.start()" file="app.go, 77"
+time="2026-04-30T19:27:16+03:00" level=info msg="listen tcp" func="main.start()" file="app.go, 95"
+time="2026-04-30T19:27:16+03:00" level=info msg="server is listening :8080" func="main.start()" file="app.go, 97"
+time="2026-04-30T19:32:54+03:00" level=info msg="create router" func="main.main()" file="app.go, 26"
+time="2026-04-30T19:32:54+03:00" level=info msg="read application config" func="myapp/internal/config.GetConfig.func1()" file="config.go, 44"
+time="2026-04-30T19:32:54+03:00" level=info msg="handlers registered" func="main.main()" file="app.go, 70"
+time="2026-04-30T19:32:54+03:00" level=info msg="start application" func="main.start()" file="app.go, 77"
+time="2026-04-30T19:32:54+03:00" level=info msg="listen tcp" func="main.start()" file="app.go, 95"
+time="2026-04-30T19:32:54+03:00" level=info msg="server is listening :8080" func="main.start()" file="app.go, 97"
+time="2026-04-30T19:38:40+03:00" level=info msg="create router" func="main.main()" file="app.go, 26"
+time="2026-04-30T19:38:40+03:00" level=info msg="read application config" func="myapp/internal/config.GetConfig.func1()" file="config.go, 44"
+time="2026-04-30T19:38:40+03:00" level=info msg="handlers registered" func="main.main()" file="app.go, 70"
+time="2026-04-30T19:38:40+03:00" level=info msg="start application" func="main.start()" file="app.go, 77"
+time="2026-04-30T19:38:40+03:00" level=info msg="listen tcp" func="main.start()" file="app.go, 95"
+time="2026-04-30T19:38:40+03:00" level=info msg="server is listening :8080" func="main.start()" file="app.go, 97"
+time="2026-04-30T19:43:29+03:00" level=info msg="create router" func="main.main()" file="app.go, 26"
+time="2026-04-30T19:43:29+03:00" level=info msg="read application config" func="myapp/internal/config.GetConfig.func1()" file="config.go, 44"
+time="2026-04-30T19:43:29+03:00" level=info msg="handlers registered" func="main.main()" file="app.go, 70"
+time="2026-04-30T19:43:29+03:00" level=info msg="start application" func="main.start()" file="app.go, 77"
+time="2026-04-30T19:43:29+03:00" level=info msg="listen tcp" func="main.start()" file="app.go, 95"
+time="2026-04-30T19:43:29+03:00" level=info msg="server is listening :8080" func="main.start()" file="app.go, 97"
+time="2026-04-30T19:50:31+03:00" level=info msg="create router" func="main.main()" file="app.go, 26"
+time="2026-04-30T19:50:31+03:00" level=info msg="read application config" func="myapp/internal/config.GetConfig.func1()" file="config.go, 44"
+time="2026-04-30T19:50:31+03:00" level=info msg="handlers registered" func="main.main()" file="app.go, 70"
+time="2026-04-30T19:50:31+03:00" level=info msg="start application" func="main.start()" file="app.go, 77"
+time="2026-04-30T19:50:31+03:00" level=info msg="listen tcp" func="main.start()" file="app.go, 95"
+time="2026-04-30T19:50:31+03:00" level=info msg="server is listening :8080" func="main.start()" file="app.go, 97"
+time="2026-04-30T19:51:45+03:00" level=info msg="service delete ingredient" func="myapp/internal/events/menu.(*Service).DeleteIngredient()" file="service.go, 305" domain=events ingredient_id=21 layer=service module=menu
+time="2026-04-30T19:51:45+03:00" level=error msg="delete ingredient failed" func="myapp/internal/events/menu.(*Handler).DeleteIngredient()" file="handler.go, 732" domain=events error="ERROR: update or delete on table \"ingredients\" violates foreign key constraint \"menu_item_ingredients_ingredient_id_fkey\" on table \"menu_item_ingredients\" (SQLSTATE 23503)" layer=handler module=menu
+time="2026-04-30T19:57:17+03:00" level=info msg="create router" func="main.main()" file="app.go, 26"
+time="2026-04-30T19:57:17+03:00" level=info msg="read application config" func="myapp/internal/config.GetConfig.func1()" file="config.go, 44"
+time="2026-04-30T19:57:17+03:00" level=info msg="handlers registered" func="main.main()" file="app.go, 70"
+time="2026-04-30T19:57:17+03:00" level=info msg="start application" func="main.start()" file="app.go, 77"
+time="2026-04-30T19:57:17+03:00" level=info msg="listen tcp" func="main.start()" file="app.go, 95"
+time="2026-04-30T19:57:17+03:00" level=info msg="server is listening :8080" func="main.start()" file="app.go, 97"
+time="2026-04-30T19:57:33+03:00" level=info msg="service delete ingredient" func="myapp/internal/events/menu.(*Service).DeleteIngredient()" file="service.go, 305" domain=events ingredient_id=21 layer=service module=menu
+time="2026-04-30T19:57:33+03:00" level=error msg="delete ingredient failed" func="myapp/internal/events/menu.(*Handler).DeleteIngredient()" file="handler.go, 732" domain=events error="Ингредиент нельзя удалить: он уже используется в одной или нескольких позициях меню" layer=handler module=menu
+time="2026-04-30T19:57:54+03:00" level=info msg="service delete ingredient" func="myapp/internal/events/menu.(*Service).DeleteIngredient()" file="service.go, 305" domain=events ingredient_id=4 layer=service module=menu
+time="2026-04-30T19:58:00+03:00" level=info msg="service delete menu item" func="myapp/internal/events/menu.(*Service).DeleteMenuItem()" file="service.go, 433" domain=events layer=service menu_item_id=1 module=menu
+time="2026-04-30T19:58:07+03:00" level=info msg="service delete ingredient" func="myapp/internal/events/menu.(*Service).DeleteIngredient()" file="service.go, 305" domain=events ingredient_id=5 layer=service module=menu
+time="2026-05-03T14:16:59+03:00" level=info msg="create router" func="main.main()" file="app.go, 26"
+time="2026-05-03T14:16:59+03:00" level=info msg="read application config" func="myapp/internal/config.GetConfig.func1()" file="config.go, 44"
+time="2026-05-03T14:16:59+03:00" level=info msg="handlers registered" func="main.main()" file="app.go, 70"
+time="2026-05-03T14:16:59+03:00" level=info msg="start application" func="main.start()" file="app.go, 77"
+time="2026-05-03T14:16:59+03:00" level=info msg="listen tcp" func="main.start()" file="app.go, 95"
+time="2026-05-03T14:16:59+03:00" level=info msg="server is listening :8080" func="main.start()" file="app.go, 97"
+time="2026-05-03T14:17:29+03:00" level=info msg="verification code sent" func="myapp/internal/web/handlers.(*handler).ConfirmLogin()" file="handler.go, 920" domain=web email=samsonov_va@icloud.com flow=login layer=handler
+time="2026-05-03T14:21:03+03:00" level=info msg="create router" func="main.main()" file="app.go, 26"
+time="2026-05-03T14:21:03+03:00" level=info msg="read application config" func="myapp/internal/config.GetConfig.func1()" file="config.go, 44"
+time="2026-05-03T14:21:03+03:00" level=info msg="handlers registered" func="main.main()" file="app.go, 70"
+time="2026-05-03T14:21:03+03:00" level=info msg="start application" func="main.start()" file="app.go, 77"
+time="2026-05-03T14:21:03+03:00" level=info msg="listen tcp" func="main.start()" file="app.go, 95"
+time="2026-05-03T14:21:03+03:00" level=info msg="server is listening :8080" func="main.start()" file="app.go, 97"

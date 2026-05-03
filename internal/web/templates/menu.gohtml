@@ -4,7 +4,7 @@
         <span class="eyebrow">Управление меню</span>
         <h1>Позиции меню</h1>
         <p class="auth-text">
-            Создавай позиции меню типа purchased или recipe. Для recipe обязательно нужно заполнить текст рецепта и добавить ингредиенты.
+            Создавай позиции меню одиночные(purchased) или рецептурные(recipe). Для recipe обязательно нужно заполнить текст рецепта и добавить ингредиенты.
         </p>
     </div>
 
@@ -18,6 +18,12 @@
                 <button type="button" class="btn btn-secondary" onclick="openBatchCreateModal()">Массовое создание</button>
                 <button type="button" class="btn btn-primary" onclick="openCreateModal()">Создать позицию</button>
             </div>
+        </div>
+
+        <div class="hero-actions">
+            <button type="button" class="btn btn-secondary" onclick="toggleIngredientsModal(true)">
+                Список ингредиентов
+            </button>
         </div>
 
         <table class="menu-table">
@@ -1412,5 +1418,375 @@ function collectIngredientPayloadRows(selectorPrefix, tbodySelector) {
 
     return ingredients;
 }
+
+function toggleIngredientsModal(show) {
+    const modal = document.getElementById("ingredientsModal");
+    if (!modal) return;
+    modal.style.display = show ? "flex" : "none";
+}
+
+function openIngredientEditModal(ingredient) {
+    const modal = document.getElementById("ingredientEditModal");
+    if (!modal) return;
+
+    document.getElementById("ingredientEditId").value = ingredient.id || "";
+    document.getElementById("ingredientEditName").value = ingredient.name || "";
+    document.getElementById("ingredientEditUnit").value = ingredient.unit || "";
+    document.getElementById("ingredientEditPackageQuantity").value = ingredient.package_quantity || 0;
+    document.getElementById("ingredientEditPackagePrice").value = ingredient.package_price || 0;
+    document.getElementById("ingredientEditProductURL").value = ingredient.product_url || "";
+
+    modal.style.display = "flex";
+}
+
+function closeIngredientEditModal() {
+    const modal = document.getElementById("ingredientEditModal");
+    if (!modal) return;
+    modal.style.display = "none";
+}
+
+async function deleteIngredient(id, name) {
+    const confirmed = window.confirm(`Удалить ингредиент "${name}"?`);
+    if (!confirmed) return;
+
+    try {
+        const response = await fetch(`/menu/ingredients/${id}`, {
+            method: "DELETE",
+            credentials: "same-origin"
+        });
+
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+            throw new Error(data.error || "Не удалось удалить ингредиент");
+        }
+
+        window.location.reload();
+    } catch (error) {
+        alert(error.message || "Ошибка при удалении ингредиента");
+    }
+}
+
+let ingredientBulkDeleteMode = false;
+
+function setIngredientRowSelected(row, selected) {
+    row.style.background = selected ? "rgba(239, 68, 68, 0.12)" : "";
+}
+
+function setIngredientBulkDeleteMode(enabled) {
+    ingredientBulkDeleteMode = enabled;
+
+    const deleteBtn = document.getElementById("bulkDeleteIngredientsBtn");
+    const cancelBtn = document.getElementById("cancelBulkDeleteIngredientsBtn");
+
+    if (deleteBtn) {
+        deleteBtn.textContent = enabled ? "Удалить выбранные" : "Удалить";
+    }
+
+    if (cancelBtn) {
+        cancelBtn.style.display = enabled ? "inline-flex" : "none";
+    }
+
+    document.querySelectorAll(".ingredient-row-actions").forEach((el) => {
+        el.style.display = enabled ? "none" : "flex";
+    });
+
+    document.querySelectorAll(".ingredient-bulk-select").forEach((el) => {
+        el.style.display = enabled ? "inline-flex" : "none";
+    });
+
+    document.querySelectorAll(".ingredient-row").forEach((row) => {
+        const checkbox = row.querySelector(".ingredient-delete-checkbox");
+
+        if (!enabled && checkbox) {
+            checkbox.checked = false;
+        }
+
+        row.style.cursor = enabled && row.dataset.isUsed !== "true" ? "pointer" : "";
+        setIngredientRowSelected(row, checkbox && checkbox.checked);
+    });
+}
+
+function selectedIngredientIDs() {
+    return Array.from(document.querySelectorAll(".ingredient-delete-checkbox:checked:not(:disabled)"))
+        .map((checkbox) => Number(checkbox.value))
+        .filter((id) => id > 0);
+}
+
+async function handleBulkIngredientDeleteClick() {
+    if (!ingredientBulkDeleteMode) {
+        setIngredientBulkDeleteMode(true);
+        return;
+    }
+
+    const ids = selectedIngredientIDs();
+
+    if (ids.length === 0) {
+        alert("Выберите хотя бы один ингредиент для удаления");
+        return;
+    }
+
+    if (!window.confirm(`Удалить выбранные ингредиенты: ${ids.length}?`)) {
+        return;
+    }
+
+    try {
+        const response = await fetch("/menu/ingredients/bulk-delete", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "same-origin",
+            body: JSON.stringify({ ids })
+        });
+
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+            throw new Error(data.error || "Не удалось удалить ингредиенты");
+        }
+
+        const deletedIDs = new Set((data.deleted_ids || []).map(Number));
+
+        deletedIDs.forEach((id) => {
+            const row = document.querySelector(`.ingredient-row[data-ingredient-id="${id}"]`);
+            if (!row) return;
+
+            if (row.dataset.ingredientName) {
+                existingIngredients.delete(row.dataset.ingredientName);
+            }
+
+            const option = document.querySelector(`#ingredients-list option[data-id="${id}"]`);
+            if (option) option.remove();
+
+            row.remove();
+        });
+
+        setIngredientBulkDeleteMode(false);
+        alert(data.message || "Ингредиенты удалены");
+    } catch (error) {
+        alert(error.message || "Ошибка при удалении ингредиентов");
+    }
+}
+
+document.addEventListener("click", function (event) {
+    const row = event.target.closest(".ingredient-row");
+    if (!ingredientBulkDeleteMode || !row) return;
+    if (event.target.closest("button, a, input, label")) return;
+
+    const checkbox = row.querySelector(".ingredient-delete-checkbox");
+    if (!checkbox || checkbox.disabled) return;
+
+    checkbox.checked = !checkbox.checked;
+    setIngredientRowSelected(row, checkbox.checked);
+});
+
+document.addEventListener("change", function (event) {
+    if (!event.target.matches(".ingredient-delete-checkbox")) return;
+
+    const row = event.target.closest(".ingredient-row");
+    if (row) {
+        setIngredientRowSelected(row, event.target.checked);
+    }
+});
+
+document.addEventListener("DOMContentLoaded", function () {
+    const form = document.getElementById("ingredientEditForm");
+    if (!form) return;
+
+    form.addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        const id = document.getElementById("ingredientEditId").value;
+        const payload = {
+            name: document.getElementById("ingredientEditName").value.trim(),
+            unit: document.getElementById("ingredientEditUnit").value.trim(),
+            package_quantity: Number(document.getElementById("ingredientEditPackageQuantity").value),
+            package_price: Number(document.getElementById("ingredientEditPackagePrice").value),
+            product_url: document.getElementById("ingredientEditProductURL").value.trim()
+        };
+
+        try {
+            const response = await fetch(`/menu/ingredients/${id}`, {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                credentials: "same-origin",
+                body: JSON.stringify(payload)
+            });
+
+            const data = await response.json().catch(() => ({}));
+
+            if (!response.ok) {
+                throw new Error(data.error || "Не удалось обновить ингредиент");
+            }
+
+            closeIngredientEditModal();
+            window.location.reload();
+        } catch (error) {
+            alert(error.message || "Ошибка при обновлении ингредиента");
+        }
+    });
+});
 </script>
+
+<div id="ingredientsModal" style="display:none; margin-top: 24px;">
+    <div class="menu-table-card">
+        <div class="card-head menu-card-head">
+            <div>
+                <h2>Список ингредиентов</h2>
+                <p>Все доступные ингредиенты и их параметры.</p>
+            </div>
+
+            <div style="display:flex; gap:12px;">
+                {{ if .IsAdmin }}
+                    <button type="button" id="bulkDeleteIngredientsBtn" class="btn btn-secondary" onclick="handleBulkIngredientDeleteClick()">
+                        Удалить
+                    </button>
+                    <button type="button" id="cancelBulkDeleteIngredientsBtn" class="btn btn-secondary" style="display:none;" onclick="setIngredientBulkDeleteMode(false)">
+                        Отмена
+                    </button>
+                {{ end }}
+
+                <button type="button" class="btn btn-secondary" onclick="toggleIngredientsModal(false)">
+                    Закрыть
+                </button>
+            </div>
+        </div>
+
+        {{ if .Ingredients }}
+            <div style="overflow-x:auto;">
+                <table class="menu-table">
+                    <thead>
+                        <tr>
+                            <th>Название</th>
+                            <th>Количество в упаковке</th>
+                            <th>Стоимость упаковки</th>
+                            <th>Ссылка</th>
+                            {{ if .IsAdmin }}
+                                <th>Действия</th>
+                            {{ end }}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{ range .Ingredients }}
+                            <tr class="ingredient-row" data-ingredient-id="{{ .ID }}" data-ingredient-name="{{ .Name }}" data-is-used="{{ .IsUsed }}">
+                                <td>{{ .Name }}</td>
+                                <td>{{ .PackageQuantity }}</td>
+                                <td>{{ .PackagePrice }}</td>
+                                <td>
+                                    {{ if .ProductURL }}
+                                        <a href="{{ .ProductURL }}" target="_blank" rel="noopener noreferrer">Открыть</a>
+                                    {{ else }}
+                                        —
+                                    {{ end }}
+                                </td>
+
+                                {{ if $.IsAdmin }}
+                                    <td>
+                                        <div class="ingredient-row-actions" style="display:flex; gap:8px; flex-wrap:wrap;">
+                                            <button
+                                                type="button"
+                                                class="btn btn-secondary btn-small"
+                                                onclick='openIngredientEditModal({
+                                                    id: {{ .ID }},
+                                                    name: {{ printf "%q" .Name }},
+                                                    unit: {{ printf "%q" .Unit }},
+                                                    package_quantity: {{ .PackageQuantity }},
+                                                    package_price: {{ .PackagePrice }},
+                                                    product_url: {{ if .ProductURL }}{{ printf "%q" .ProductURL }}{{ else }}""{{ end }}
+                                                })'>
+                                                Редактировать
+                                            </button>
+
+                                            <button
+                                                type="button"
+                                                class="btn btn-secondary btn-small"
+                                                onclick="deleteIngredient({{ .ID }}, {{ printf "%q" .Name }})">
+                                                Удалить
+                                            </button>
+                                        </div>
+
+                                        <label class="ingredient-bulk-select" style="display:none; align-items:center; gap:8px;">
+                                            <input
+                                                type="checkbox"
+                                                class="ingredient-delete-checkbox"
+                                                value="{{ .ID }}"
+                                                {{ if .IsUsed }}disabled{{ end }}
+                                            >
+                                            <span>
+                                                {{ if .IsUsed }}
+                                                    Используется в меню
+                                                {{ else }}
+                                                    Выбрать
+                                                {{ end }}
+                                            </span>
+                                        </label>
+                                    </td>
+                                {{ end }}
+
+                            </tr>
+                        {{ end }}
+                    </tbody>
+                </table>
+            </div>
+        {{ else }}
+            <table class="menu-table">
+                <tbody>
+                    <tr>
+                        <td colspan="{{ if .IsAdmin }}5{{ else }}4{{ end }}" class="menu-empty-state">
+                            Пока нет ни одного ингредиента.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        {{ end }}
+    </div>
+</div>
+
+{{ if .IsAdmin }}
+<div id="ingredientEditModal" class="recipe-modal" style="display:none;">
+    <div class="recipe-modal-dialog">
+        <div class="recipe-modal-header">
+            <h2>Редактировать ингредиент</h2>
+            <button type="button" class="modal-close-btn" onclick="closeIngredientEditModal()">×</button>
+        </div>
+
+        <div class="recipe-modal-body">
+            <form id="ingredientEditForm" onsubmit="return false;">
+                <input type="hidden" id="ingredientEditId" />
+
+                <div class="form-group">
+                    <label for="ingredientEditName">Название</label>
+                    <input type="text" id="ingredientEditName" required />
+                </div>
+
+                <div class="form-group">
+                    <label for="ingredientEditUnit">Единица измерения</label>
+                    <input type="text" id="ingredientEditUnit" placeholder="pcs" />
+                </div>
+
+                <div class="form-group">
+                    <label for="ingredientEditPackageQuantity">Количество в упаковке</label>
+                    <input type="number" step="0.001" id="ingredientEditPackageQuantity" required />
+                </div>
+
+                <div class="form-group">
+                    <label for="ingredientEditPackagePrice">Стоимость упаковки</label>
+                    <input type="number" step="0.01" id="ingredientEditPackagePrice" required />
+                </div>
+
+                <div class="form-group">
+                    <label for="ingredientEditProductURL">Ссылка</label>
+                    <input type="url" id="ingredientEditProductURL" />
+                </div>
+            </form>
+        </div>
+
+        <div class="recipe-modal-footer">
+            <button type="button" class="btn btn-primary" onclick="submitIngredientEditForm()">Сохранить</button>
+            <button type="button" class="btn btn-secondary" onclick="closeIngredientEditModal()">Отмена</button>
+        </div>
+    </div>
+</div>
+{{ end }}
 {{ end }}
