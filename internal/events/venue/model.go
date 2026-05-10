@@ -19,6 +19,7 @@ type VenuePriceHistory struct {
 	VenueID       int64
 	PricePerHour  float64
 	Deposit       float64
+	RentHours     float64
 	EffectiveFrom time.Time
 	EffectiveTo   *time.Time
 	Comment       *string
@@ -31,6 +32,7 @@ type EventVenue struct {
 	EventID              int64
 	VenueID              int64
 	RentDate             time.Time
+	RentHours            float64
 	AreaSnapshot         float64
 	CapacitySnapshot     int
 	PricePerHourSnapshot float64

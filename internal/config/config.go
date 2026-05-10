@@ -9,7 +9,7 @@ import (
 )
 
 type Config struct {
-	Isdebug bool `yaml:"isdebug"`
+	Isdebug bool `yaml:"is_debug"`
 	Listen  struct {
 		Type   string `yaml:"type"`
 		BindId string `yaml:"bindid"`

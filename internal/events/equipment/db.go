@@ -7,44 +7,44 @@ import (
 	"time"
 
 	"myapp/internal/events/common"
+
+	"github.com/jackc/pgconn"
+	"github.com/jackc/pgx/v4"
+	"github.com/jackc/pgx/v4/pgxpool"
 )
 
 type Store struct {
-	db *sql.DB
+	db *pgxpool.Pool
 }
 
-func NewStore(db *sql.DB) *Store {
+func NewStore(db *pgxpool.Pool) *Store {
 	return &Store{db: db}
 }
 
-func (s *Store) DB() *sql.DB {
+func (s *Store) DB() *pgxpool.Pool {
 	return s.db
 }
 
 func (s *Store) Ping(ctx context.Context) error {
-	return s.db.PingContext(ctx)
+	return s.db.Ping(ctx)
 }
 
-func (s *Store) Close() error {
-	return s.db.Close()
+func (s *Store) Close() {
+	s.db.Close()
 }
 
 func mapDBError(err error) error {
 	if err == nil {
 		return nil
 	}
-	if errors.Is(err, sql.ErrNoRows) {
+	if errors.Is(err, pgx.ErrNoRows) {
 		return common.ErrNotFound
 	}
 	return err
 }
 
-func rowsAffectedOrNotFound(res sql.Result) error {
-	affected, err := res.RowsAffected()
-	if err != nil {
-		return err
-	}
-	if affected == 0 {
+func rowsAffectedOrNotFound(tag pgconn.CommandTag) error {
+	if tag.RowsAffected() == 0 {
 		return common.ErrNotFound
 	}
 	return nil
@@ -105,7 +105,7 @@ func (s *Store) CreateEquipment(ctx context.Context, item *Equipment) error {
 		RETURNING id, created_at, updated_at
 	`
 
-	return s.db.QueryRowContext(
+	return s.db.QueryRow(
 		ctx,
 		q,
 		item.Name,
@@ -123,7 +123,7 @@ func (s *Store) GetEquipmentByID(ctx context.Context, id int64) (*Equipment, err
 	item := &Equipment{}
 	var description sql.NullString
 
-	err := s.db.QueryRowContext(ctx, q, id).Scan(
+	err := s.db.QueryRow(ctx, q, id).Scan(
 		&item.ID,
 		&item.Name,
 		&description,
@@ -146,7 +146,7 @@ func (s *Store) ListEquipment(ctx context.Context, limit, offset int) ([]*Equipm
 		LIMIT $1 OFFSET $2
 	`
 
-	rows, err := s.db.QueryContext(ctx, q, limit, offset)
+	rows, err := s.db.Query(ctx, q, limit, offset)
 	if err != nil {
 		return nil, err
 	}
@@ -185,7 +185,7 @@ func (s *Store) UpdateEquipment(ctx context.Context, item *Equipment) error {
 		RETURNING updated_at
 	`
 
-	err := s.db.QueryRowContext(
+	err := s.db.QueryRow(
 		ctx,
 		q,
 		item.Name,
@@ -199,7 +199,7 @@ func (s *Store) UpdateEquipment(ctx context.Context, item *Equipment) error {
 func (s *Store) DeleteEquipment(ctx context.Context, id int64) error {
 	const q = `DELETE FROM equipment_catalog WHERE id = $1`
 
-	res, err := s.db.ExecContext(ctx, q, id)
+	res, err := s.db.Exec(ctx, q, id)
 	if err != nil {
 		return err
 	}
@@ -217,7 +217,7 @@ func (s *Store) CreateVenueEquipment(ctx context.Context, item *VenueEquipment) 
 		RETURNING id, created_at, updated_at
 	`
 
-	return s.db.QueryRowContext(
+	return s.db.QueryRow(
 		ctx,
 		q,
 		item.VenueID,
@@ -237,7 +237,7 @@ func (s *Store) GetVenueEquipmentByID(ctx context.Context, id int64) (*VenueEqui
 	item := &VenueEquipment{}
 	var notes sql.NullString
 
-	err := s.db.QueryRowContext(ctx, q, id).Scan(
+	err := s.db.QueryRow(ctx, q, id).Scan(
 		&item.ID,
 		&item.VenueID,
 		&item.EquipmentID,
@@ -262,7 +262,7 @@ func (s *Store) ListVenueEquipment(ctx context.Context, venueID int64) ([]*Venue
 		ORDER BY id ASC
 	`
 
-	rows, err := s.db.QueryContext(ctx, q, venueID)
+	rows, err := s.db.Query(ctx, q, venueID)
 	if err != nil {
 		return nil, err
 	}
@@ -304,7 +304,7 @@ func (s *Store) UpdateVenueEquipment(ctx context.Context, item *VenueEquipment) 
 		RETURNING updated_at
 	`
 
-	err := s.db.QueryRowContext(
+	err := s.db.QueryRow(
 		ctx,
 		q,
 		item.EquipmentID,
@@ -319,7 +319,7 @@ func (s *Store) UpdateVenueEquipment(ctx context.Context, item *VenueEquipment) 
 func (s *Store) DeleteVenueEquipment(ctx context.Context, id int64) error {
 	const q = `DELETE FROM venue_equipment WHERE id = $1`
 
-	res, err := s.db.ExecContext(ctx, q, id)
+	res, err := s.db.Exec(ctx, q, id)
 	if err != nil {
 		return err
 	}
@@ -337,7 +337,7 @@ func (s *Store) CreateVenueEquipmentPrice(ctx context.Context, item *VenueEquipm
 		RETURNING id, created_at
 	`
 
-	return s.db.QueryRowContext(
+	return s.db.QueryRow(
 		ctx,
 		q,
 		item.VenueEquipmentID,
@@ -363,7 +363,7 @@ func (s *Store) GetCurrentVenueEquipmentPrice(ctx context.Context, venueEquipmen
 	var comment sql.NullString
 	var changedBy sql.NullInt64
 
-	err := s.db.QueryRowContext(ctx, q, venueEquipmentID).Scan(
+	err := s.db.QueryRow(ctx, q, venueEquipmentID).Scan(
 		&item.ID,
 		&item.VenueEquipmentID,
 		&item.Price,
@@ -392,7 +392,7 @@ func (s *Store) ListVenueEquipmentPriceHistory(ctx context.Context, venueEquipme
 		ORDER BY effective_from DESC, id DESC
 	`
 
-	rows, err := s.db.QueryContext(ctx, q, venueEquipmentID)
+	rows, err := s.db.Query(ctx, q, venueEquipmentID)
 	if err != nil {
 		return nil, err
 	}
@@ -436,11 +436,11 @@ func (s *Store) ChangeVenueEquipmentPrice(
 	changedBy *int64,
 	comment *string,
 ) (*VenueEquipmentPriceHistory, error) {
-	tx, err := s.db.BeginTx(ctx, nil)
+	tx, err := s.db.Begin(ctx)
 	if err != nil {
 		return nil, err
 	}
-	defer tx.Rollback()
+	defer tx.Rollback(ctx)
 
 	const closeQ = `
 		UPDATE venue_equipment_price_history
@@ -448,7 +448,7 @@ func (s *Store) ChangeVenueEquipmentPrice(
 		WHERE venue_equipment_id = $1 AND effective_to IS NULL
 	`
 
-	if _, err := tx.ExecContext(ctx, closeQ, venueEquipmentID, effectiveFrom); err != nil {
+	if _, err := tx.Exec(ctx, closeQ, venueEquipmentID, effectiveFrom); err != nil {
 		return nil, err
 	}
 
@@ -467,7 +467,7 @@ func (s *Store) ChangeVenueEquipmentPrice(
 		ChangedBy:        changedBy,
 	}
 
-	if err := tx.QueryRowContext(
+	if err := tx.QueryRow(
 		ctx,
 		insertQ,
 		venueEquipmentID,
@@ -479,7 +479,7 @@ func (s *Store) ChangeVenueEquipmentPrice(
 		return nil, err
 	}
 
-	if err := tx.Commit(); err != nil {
+	if err := tx.Commit(ctx); err != nil {
 		return nil, err
 	}
 
@@ -491,20 +491,19 @@ func (s *Store) ChangeVenueEquipmentPrice(
 func (s *Store) CreateEventVenueEquipment(ctx context.Context, item *EventVenueEquipment) error {
 	const q = `
 		INSERT INTO event_venue_equipment (
-			event_venue_id, equipment_id, quantity, price_snapshot, total_price
-		) VALUES ($1, $2, $3, $4, $5)
-		RETURNING id, created_at, updated_at
+			event_venue_id, equipment_id, quantity, price_snapshot
+		) VALUES ($1, $2, $3, $4)
+		RETURNING id, total_price, created_at, updated_at
 	`
 
-	return s.db.QueryRowContext(
+	return s.db.QueryRow(
 		ctx,
 		q,
 		item.EventVenueID,
 		item.EquipmentID,
 		item.Quantity,
 		item.PriceSnapshot,
-		item.TotalPrice,
-	).Scan(&item.ID, &item.CreatedAt, &item.UpdatedAt)
+	).Scan(&item.ID, &item.TotalPrice, &item.CreatedAt, &item.UpdatedAt)
 }
 
 func (s *Store) ListEventVenueEquipment(ctx context.Context, eventVenueID int64) ([]*EventVenueEquipment, error) {
@@ -515,7 +514,7 @@ func (s *Store) ListEventVenueEquipment(ctx context.Context, eventVenueID int64)
 		ORDER BY id ASC
 	`
 
-	rows, err := s.db.QueryContext(ctx, q, eventVenueID)
+	rows, err := s.db.Query(ctx, q, eventVenueID)
 	if err != nil {
 		return nil, err
 	}
@@ -549,21 +548,19 @@ func (s *Store) UpdateEventVenueEquipment(ctx context.Context, item *EventVenueE
 			equipment_id = $1,
 			quantity = $2,
 			price_snapshot = $3,
-			total_price = $4,
 			updated_at = NOW()
-		WHERE id = $5
-		RETURNING updated_at
+		WHERE id = $4
+		RETURNING total_price, updated_at
 	`
 
-	err := s.db.QueryRowContext(
+	err := s.db.QueryRow(
 		ctx,
 		q,
 		item.EquipmentID,
 		item.Quantity,
 		item.PriceSnapshot,
-		item.TotalPrice,
 		item.ID,
-	).Scan(&item.UpdatedAt)
+	).Scan(&item.TotalPrice, &item.UpdatedAt)
 
 	return mapDBError(err)
 }
@@ -571,7 +568,7 @@ func (s *Store) UpdateEventVenueEquipment(ctx context.Context, item *EventVenueE
 func (s *Store) DeleteEventVenueEquipment(ctx context.Context, id int64) error {
 	const q = `DELETE FROM event_venue_equipment WHERE id = $1`
 
-	res, err := s.db.ExecContext(ctx, q, id)
+	res, err := s.db.Exec(ctx, q, id)
 	if err != nil {
 		return err
 	}

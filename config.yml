@@ -12,7 +12,7 @@ storage:
   password: 209550
 smtp:
   host: smtp.gmail.com
-  port: 465
+  port: 587
   username: samsonov2006va@gmail.com
   password: pwqtyjqhhzbyjtel
   from: samsonov2006va@gmail.com

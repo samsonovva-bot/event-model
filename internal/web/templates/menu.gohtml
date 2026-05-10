@@ -44,7 +44,7 @@
                     <tr>
                         <td>{{ .Name }}</td>
                         <td>{{ .ItemType }}</td>
-                        <td>{{ .CategoryID }}</td>
+                        <td>{{ .CategoryName }}</td>
                         <td>{{ .CurrentPrice }}</td>
                         {{ if $.IsAdmin }}
                         <td>
@@ -57,6 +57,7 @@
                                         name: {{ printf "%s" .Name }},
                                         item_type: {{ printf "%s" .ItemType }},
                                         category_id: {{ .CategoryID }},
+                                        category_name: {{ printf "%q" .CategoryName }},
                                         current_price: {{ .CurrentPrice }},
                                         unit: {{ printf "%s" .Unit }},
                                         product_url: {{ if .ProductURL }}{{ printf "%s" .ProductURL }}{{ else }}""{{ end }},
@@ -127,12 +128,14 @@
 
                 <div class="form-group">
                     <label for="item-category">Категория *</label>
-                    <select id="item-category" name="category_id" required>
-                        <option value="">Выберите категорию</option>
-                        {{ range .Categories }}
-                        <option value="{{ .ID }}">{{ .Name }}</option>
-                        {{ end }}
-                    </select>
+                    <input
+                        type="text"
+                        id="item-category"
+                        name="category_name"
+                        list="menu-categories-list"
+                        placeholder="Выберите категорию или введите новую"
+                        required
+                    >
                 </div>
 
                 <div class="form-group" id="item-price-group">
@@ -152,7 +155,13 @@
 
                 <div class="form-group">
                     <label for="item-unit">Единица</label>
-                    <input type="text" id="item-unit" name="unit" value="pcs">
+                    <select id="item-unit" name="unit">
+                        <option value="pcs">Штуки (pcs)</option>
+                        <option value="g">Граммы (g)</option>
+                        <option value="kg">Килограммы (kg)</option>
+                        <option value="ml">Миллилитры (ml)</option>
+                        <option value="l">Литры (l)</option>
+                    </select>
                 </div>
 
                 <div class="form-group">
@@ -176,7 +185,7 @@
                             <thead>
                                 <tr>
                                     <th>Ингредиент</th>
-                                    <th>Количество</th>
+                                    <th>На 1 ед. продукта</th>
                                     <th>Действие</th>
                                 </tr>
                             </thead>
@@ -220,12 +229,14 @@
 
                 <div class="form-group">
                     <label for="edit-item-category">Категория *</label>
-                    <select id="edit-item-category" name="category_id" required>
-                        <option value="">Выберите категорию</option>
-                        {{ range .Categories }}
-                        <option value="{{ .ID }}">{{ .Name }}</option>
-                        {{ end }}
-                    </select>
+                    <input
+                        type="text"
+                        id="edit-item-category"
+                        name="category_name"
+                        list="menu-categories-list"
+                        placeholder="Выберите категорию или введите новую"
+                        required
+                    >
                 </div>
 
                 <div class="form-group" id="edit-item-price-group">
@@ -245,7 +256,13 @@
 
                 <div class="form-group">
                     <label for="edit-item-unit">Единица</label>
-                    <input type="text" id="edit-item-unit" name="unit">
+                    <select id="edit-item-unit" name="unit">
+                        <option value="pcs">Штуки (pcs)</option>
+                        <option value="g">Граммы (g)</option>
+                        <option value="kg">Килограммы (kg)</option>
+                        <option value="ml">Миллилитры (ml)</option>
+                        <option value="l">Литры (l)</option>
+                    </select>
                 </div>
 
                 <div class="form-group">
@@ -269,7 +286,7 @@
                             <thead>
                                 <tr>
                                     <th>Ингредиент</th>
-                                    <th>Количество</th>
+                                    <th>На 1 ед. продукта</th>
                                     <th>Действие</th>
                                 </tr>
                             </thead>
@@ -298,17 +315,25 @@
             <form id="batch-create-form" onsubmit="return false;">
                 <div class="form-group">
                     <label for="batch-category">Категория *</label>
-                    <select id="batch-category" name="category_id" required>
-                        <option value="">Выберите категорию</option>
-                        {{ range .Categories }}
-                        <option value="{{ .ID }}">{{ .Name }}</option>
-                        {{ end }}
-                    </select>
+                    <input
+                        type="text"
+                        id="batch-category"
+                        name="category_name"
+                        list="menu-categories-list"
+                        placeholder="Выберите категорию или введите новую"
+                        required
+                    >
                 </div>
 
                 <div class="form-group">
                     <label for="batch-unit">Единица для всех позиций</label>
-                    <input type="text" id="batch-unit" name="unit" value="pcs" placeholder="Например: pcs, bottle, can">
+                    <select id="batch-unit" name="unit">
+                        <option value="pcs">Штуки (pcs)</option>
+                        <option value="g">Граммы (g)</option>
+                        <option value="kg">Килограммы (kg)</option>
+                        <option value="ml">Миллилитры (ml)</option>
+                        <option value="l">Литры (l)</option>
+                    </select>
                 </div>
 
                 <div class="form-group">
@@ -353,12 +378,105 @@
     {{ end }}
 </datalist>
 
+<datalist id="menu-categories-list">
+    {{ range .Categories }}
+    <option value="{{ .Name }}">{{ .Name }}</option>
+    {{ end }}
+</datalist>
+
 <script>
 const existingIngredients = new Map([
     {{ range .Ingredients }}
     ['{{ .Name }}', { id: {{ .ID }}, unit: '{{ .Unit }}' }],
     {{ end }}
 ]);
+
+const existingCategories = new Map([
+    {{ range .Categories }}
+    [normalizeCategoryName({{ printf "%q" .Name }}), { id: {{ .ID }}, name: {{ printf "%q" .Name }} }],
+    {{ end }}
+]);
+
+function setUnitSelectValue(selectID, value) {
+    const select = document.getElementById(selectID);
+    if (!select) return;
+
+    const unit = String(value || 'pcs').trim() || 'pcs';
+    const hasOption = Array.from(select.options).some((option) => option.value === unit);
+    if (!hasOption) {
+        const option = document.createElement('option');
+        option.value = unit;
+        option.textContent = unit;
+        select.appendChild(option);
+    }
+
+    select.value = unit;
+}
+
+function normalizeCategoryName(value) {
+    return String(value || '').trim().replace(/\s+/g, ' ').toLowerCase();
+}
+
+function rememberMenuCategory(category) {
+    const id = Number(category?.ID || category?.id || 0);
+    const name = String(category?.Name || category?.name || '').trim();
+    if (!(id > 0) || !name) return null;
+
+    existingCategories.set(normalizeCategoryName(name), { id: id, name: name });
+
+    const list = document.getElementById('menu-categories-list');
+    if (list && !Array.from(list.options).some((option) => normalizeCategoryName(option.value) === normalizeCategoryName(name))) {
+        const option = document.createElement('option');
+        option.value = name;
+        option.textContent = name;
+        list.appendChild(option);
+    }
+
+    return { id: id, name: name };
+}
+
+function menuCategoryNameByID(id) {
+    const categoryID = Number(id || 0);
+    for (const category of existingCategories.values()) {
+        if (Number(category.id) === categoryID) {
+            return category.name;
+        }
+    }
+    return '';
+}
+
+async function resolveMenuCategoryID(inputID) {
+    const input = document.getElementById(inputID);
+    const name = input?.value.trim() || '';
+    if (!name) {
+        throw new Error('Выберите категорию или введите новую');
+    }
+
+    const existing = existingCategories.get(normalizeCategoryName(name));
+    if (existing) {
+        input.value = existing.name;
+        return existing.id;
+    }
+
+    const response = await fetch('/menu/categories', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: name })
+    });
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+        throw new Error(data.error || 'Не удалось создать категорию');
+    }
+
+    const category = rememberMenuCategory(data);
+    if (!category) {
+        throw new Error('Не удалось прочитать созданную категорию');
+    }
+
+    input.value = category.name;
+    return category.id;
+}
 
 function openCreateModal() {
     const modal = document.getElementById('create-modal');
@@ -374,6 +492,7 @@ function openCreateModal() {
     if (form) {
         form.reset();
     }
+    setUnitSelectValue('item-unit', 'pcs');
 
     if (recipeFields) {
         recipeFields.style.display = 'none';
@@ -498,13 +617,20 @@ function addCreateIngredientRow() {
             </div>
         </td>
         <td>
-            <input
-                type="number"
-                class="create-ingredient-qty"
-                step="0.001"
-                min="0.001"
-                style="width: 100%; padding: 8px; border: 1px solid var(--color-border); border-radius: 8px;"
-            >
+            <div style="display:flex; gap:8px; align-items:center;">
+                <input
+                    type="number"
+                    class="create-ingredient-qty"
+                    step="0.001"
+                    min="0.001"
+                    placeholder="Например: 100"
+                    style="flex:1; padding: 8px; border: 1px solid var(--color-border); border-radius: 8px;"
+                >
+                <span
+                    class="create-ingredient-unit-label"
+                    style="min-width:48px; font-size:13px; opacity:0.85;"
+                >pcs</span>
+            </div>
         </td>
         <td>
             <button type="button" class="btn btn-secondary btn-small" onclick="this.closest('tr').remove()">Удалить</button>
@@ -513,18 +639,32 @@ function addCreateIngredientRow() {
 
     const nameInput = row.querySelector('.create-ingredient-name');
     const newFields = row.querySelector('.new-ingredient-fields');
+    const unitSelect = row.querySelector('.create-ingredient-unit');
+    const unitLabel = row.querySelector('.create-ingredient-unit-label');
 
     const syncIngredientMode = () => {
         const name = nameInput.value.trim();
         if (!name) {
             newFields.style.display = 'none';
+            if (unitLabel) unitLabel.textContent = 'pcs';
             return;
         }
-        newFields.style.display = existingIngredients.has(name) ? 'none' : 'block';
+
+        const existing = existingIngredients.get(name);
+        if (existing) {
+            newFields.style.display = 'none';
+            if (unitLabel) unitLabel.textContent = existing.unit || 'pcs';
+        } else {
+            newFields.style.display = 'block';
+            if (unitLabel) unitLabel.textContent = unitSelect?.value || 'pcs';
+        }
     };
 
     nameInput.addEventListener('input', syncIngredientMode);
     nameInput.addEventListener('change', syncIngredientMode);
+    if (unitSelect) {
+        unitSelect.addEventListener('change', syncIngredientMode);
+    }
 
     tbody.appendChild(row);
 }
@@ -613,14 +753,21 @@ function buildIngredientRowHTML(prefix, ingredient = null) {
             </div>
         </td>
         <td>
-            <input
-                type="number"
-                class="${prefix}-ingredient-qty"
-                step="0.001"
-                min="0.001"
-                value="${ingredientQuantity}"
-                style="width: 100%; padding: 8px; border: 1px solid var(--color-border); border-radius: 8px;"
-            >
+            <div style="display:flex; gap:8px; align-items:center;">
+                <input
+                    type="number"
+                    class="${prefix}-ingredient-qty"
+                    step="0.001"
+                    min="0.001"
+                    value="${ingredientQuantity}"
+                    placeholder="Например: 100"
+                    style="flex:1; padding: 8px; border: 1px solid var(--color-border); border-radius: 8px;"
+                >
+                <span
+                    class="${prefix}-ingredient-unit-label"
+                    style="min-width:48px; font-size:13px; opacity:0.85;"
+                >${escapeHtml(ingredientUnit)}</span>
+            </div>
         </td>
         <td>
             <button type="button" class="btn btn-secondary btn-small" onclick="this.closest('tr').remove()">Удалить</button>
@@ -631,18 +778,32 @@ function buildIngredientRowHTML(prefix, ingredient = null) {
 function attachIngredientRowBehavior(row, prefix) {
     const nameInput = row.querySelector(`.${prefix}-ingredient-name`);
     const newFields = row.querySelector('.new-ingredient-fields');
+    const unitSelect = row.querySelector(`.${prefix}-ingredient-unit`);
+    const unitLabel = row.querySelector(`.${prefix}-ingredient-unit-label`);
 
     const syncIngredientMode = () => {
         const name = nameInput.value.trim();
         if (!name) {
             newFields.style.display = 'none';
+            if (unitLabel) unitLabel.textContent = unitSelect?.value || 'pcs';
             return;
         }
-        newFields.style.display = existingIngredients.has(name) ? 'none' : 'block';
+
+        const existing = existingIngredients.get(name);
+        if (existing) {
+            newFields.style.display = 'none';
+            if (unitLabel) unitLabel.textContent = existing.unit || 'pcs';
+        } else {
+            newFields.style.display = 'block';
+            if (unitLabel) unitLabel.textContent = unitSelect?.value || 'pcs';
+        }
     };
 
     nameInput.addEventListener('input', syncIngredientMode);
     nameInput.addEventListener('change', syncIngredientMode);
+    if (unitSelect) {
+        unitSelect.addEventListener('change', syncIngredientMode);
+    }
     syncIngredientMode();
 }
 
@@ -741,6 +902,7 @@ function addEditIngredientRow(ingredient = null) {
                     step="0.001"
                     min="0.001"
                     value="${ingredientQuantity}"
+                    placeholder="Например: 100"
                     style="flex:1; padding: 8px; border: 1px solid var(--color-border); border-radius: 8px;"
                 >
                 <span
@@ -810,7 +972,7 @@ function collectEditIngredients() {
         }
 
         if (!(quantity > 0)) {
-            throw new Error('У каждого ингредиента quantity должен быть больше 0');
+            throw new Error('У каждого ингредиента количество на 1 единицу продукта должно быть больше 0');
         }
 
         const existing = existingIngredients.get(ingredientName);
@@ -860,14 +1022,12 @@ function escapeHtml(value) {
 async function saveNewItem() {
     const name = document.getElementById('item-name').value.trim();
     const itemType = document.getElementById('item-type').value.trim();
-    const categoryIDRaw = document.getElementById('item-category').value;
     const currentPriceRaw = document.getElementById('item-price').value;
     const unit = document.getElementById('item-unit').value.trim();
     const descriptionRaw = document.getElementById('item-description').value.trim();
     const recipeTextRaw = document.getElementById('item-recipe-text').value.trim();
     const productURLRaw = document.getElementById('item-product-url').value.trim();
 
-    const categoryID = categoryIDRaw ? Number(categoryIDRaw) : 0;
     const currentPrice = currentPriceRaw ? Number(currentPriceRaw) : 0;
 
     if (!name) {
@@ -880,8 +1040,11 @@ async function saveNewItem() {
         return;
     }
 
-    if (!categoryID) {
-        alert('Выберите категорию');
+    let categoryID = 0;
+    try {
+        categoryID = await resolveMenuCategoryID('item-category');
+    } catch (error) {
+        alert(error.message || 'Не удалось определить категорию');
         return;
     }
 
@@ -928,7 +1091,7 @@ async function saveNewItem() {
             }
 
             if (!(quantity > 0)) {
-                alert('У каждого ингредиента quantity должен быть больше 0');
+                alert('У каждого ингредиента количество на 1 единицу продукта должно быть больше 0');
                 return;
             }
 
@@ -1011,9 +1174,9 @@ function openEditModal(item) {
     document.getElementById('edit-item-id').value = item.id ?? '';
     document.getElementById('edit-item-name').value = item.name ?? '';
     document.getElementById('edit-item-type').value = itemType || 'purchased';
-    document.getElementById('edit-item-category').value = item.category_id ?? '';
+    document.getElementById('edit-item-category').value = item.category_name || menuCategoryNameByID(item.category_id) || '';
     document.getElementById('edit-item-price').value = item.current_price ?? 0;
-    document.getElementById('edit-item-unit').value = item.unit ?? 'pcs';
+    setUnitSelectValue('edit-item-unit', item.unit ?? 'pcs');
     document.getElementById('edit-item-product-url').value = item.product_url ?? '';
     document.getElementById('edit-item-description').value = item.description ?? '';
     document.getElementById('edit-item-recipe-text').value = item.recipe_text ?? '';
@@ -1065,7 +1228,6 @@ async function saveEditedItem() {
     const id = Number(document.getElementById('edit-item-id').value || 0);
     const name = document.getElementById('edit-item-name').value.trim();
     const itemType = document.getElementById('edit-item-type').value.trim();
-    const categoryID = Number(document.getElementById('edit-item-category').value || 0);
     const currentPrice = Number(document.getElementById('edit-item-price').value || 0);
     const unit = document.getElementById('edit-item-unit').value.trim();
     const productURL = document.getElementById('edit-item-product-url').value.trim();
@@ -1087,8 +1249,11 @@ async function saveEditedItem() {
         return;
     }
 
-    if (!(categoryID > 0)) {
-        alert('Выберите категорию');
+    let categoryID = 0;
+    try {
+        categoryID = await resolveMenuCategoryID('edit-item-category');
+    } catch (error) {
+        alert(error.message || 'Не удалось определить категорию');
         return;
     }
 
@@ -1189,6 +1354,7 @@ function openBatchCreateModal() {
     if (form) {
         form.reset();
     }
+    setUnitSelectValue('batch-unit', 'pcs');
 
     if (list) {
         list.innerHTML = '';
@@ -1245,15 +1411,15 @@ function addBatchItemRow() {
 }
 
 async function saveBatchItems() {
-    const categoryIDRaw = document.getElementById('batch-category').value;
     const unit = document.getElementById('batch-unit').value.trim();
     const description = document.getElementById('batch-description').value.trim();
     const rows = Array.from(document.querySelectorAll('#batch-items-list tr'));
 
-    const categoryID = categoryIDRaw ? Number(categoryIDRaw) : 0;
-
-    if (!categoryID) {
-        alert('Выберите категорию');
+    let categoryID = 0;
+    try {
+        categoryID = await resolveMenuCategoryID('batch-category');
+    } catch (error) {
+        alert(error.message || 'Не удалось определить категорию');
         return;
     }
 
@@ -1354,6 +1520,7 @@ document.addEventListener('click', function(event) {
     if (event.target === batchModal) {
         closeBatchCreateModal();
     }
+
 });
 
 function collectIngredientPayloadRows(selectorPrefix, tbodySelector) {
@@ -1380,7 +1547,7 @@ function collectIngredientPayloadRows(selectorPrefix, tbodySelector) {
         }
 
         if (!(quantity > 0)) {
-            throw new Error('У каждого ингредиента quantity должен быть больше 0');
+            throw new Error('У каждого ингредиента количество на 1 единицу продукта должно быть больше 0');
         }
 
         const existing = existingIngredients.get(ingredientName);

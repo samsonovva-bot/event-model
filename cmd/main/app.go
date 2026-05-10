@@ -4,8 +4,12 @@ import (
 	"context"
 	"fmt"
 	authotp "myapp/internal/auth_otp"
+	authsession "myapp/internal/auth_session"
 	"myapp/internal/config"
+	equipment "myapp/internal/events/equipment"
+	event "myapp/internal/events/event"
 	menu "myapp/internal/events/menu"
+	venue "myapp/internal/events/venue"
 	apphandlers "myapp/internal/handlers"
 	"myapp/internal/users"
 	webhandlers "myapp/internal/web/handlers"
@@ -42,6 +46,9 @@ func main() {
 	otpRepo := authotp.NewDB(db, loger)
 	otpService := authotp.NewService(otpRepo, loger)
 
+	sessionRepo := authsession.NewDB(db, loger)
+	sessionService := authsession.NewService(sessionRepo, loger)
+
 	menuRepo := menu.NewStore(db)
 	menuService := menu.NewService(
 		menuRepo,
@@ -51,16 +58,38 @@ func main() {
 		loger,
 	)
 
+	venueRepo := venue.NewStore(db)
+	venueService := venue.NewService(
+		venueRepo,
+		venueRepo,
+		venueRepo,
+		loger,
+	)
+
+	equipmentRepo := equipment.NewStore(db)
+	equipmentService := equipment.NewService(
+		equipmentRepo,
+		equipmentRepo,
+		equipmentRepo,
+		equipmentRepo,
+		loger,
+	)
+
+	eventRepo := event.NewStore(db)
+	eventService := event.NewService(eventRepo, eventRepo, loger)
+
 	registeredHandlers := []apphandlers.Handler{
 		users.NewHandler(loger),
-		webhandlers.NewHandler(userService, otpService, menuService, loger, webhandlers.MailConfig{
+		webhandlers.NewHandler(userService, otpService, sessionService, menuService, eventService, venueService, equipmentService, cfg.Isdebug, loger, webhandlers.MailConfig{
 			Host:     cfg.SMTP.Host,
 			Port:     cfg.SMTP.Port,
 			Username: cfg.SMTP.Username,
 			Password: cfg.SMTP.Password,
 			From:     cfg.SMTP.From,
 		}),
-		menu.NewHandler(menuService, *userService, loger),
+		menu.NewHandler(menuService, *userService, sessionService, loger),
+		venue.NewHandler(venueService, equipmentService, *userService, sessionService, loger),
+		equipment.NewHandler(equipmentService, *userService, sessionService, loger),
 	}
 
 	for _, handler := range registeredHandlers {

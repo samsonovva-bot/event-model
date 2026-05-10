@@ -10,11 +10,17 @@ import (
 	"html/template"
 	"math/big"
 	authotp "myapp/internal/auth_otp"
+	authsession "myapp/internal/auth_session"
 	"myapp/internal/events/common"
+	equipmentdomain "myapp/internal/events/equipment"
+	eventdomain "myapp/internal/events/event"
 	"myapp/internal/events/menu"
+	venuedomain "myapp/internal/events/venue"
+	functionmodule "myapp/internal/function_module"
 	apphandlers "myapp/internal/handlers"
 	"myapp/internal/users"
 	"myapp/pkg/logger"
+	"net"
 	"net/http"
 	"net/smtp"
 	"path/filepath"
@@ -38,11 +44,14 @@ const (
 	logoutURL         = "/logout"
 	staticURL         = "/static/*filepath"
 	profileURL        = "/profile"
-	authCookieName    = "auth_email"
+	authCookieName    = "auth_session"
+	oldAuthCookieName = "auth_email"
 
 	otpTTL         = 10 * time.Minute
 	otpMaxAttempts = 5
 	otpMaxResends  = 3
+	sessionTTL     = 12 * time.Hour
+	mailQueueSize  = 100
 )
 
 type MenuItemView struct {
@@ -67,33 +76,46 @@ type MenuItemView struct {
 }
 
 type MenuItemIngredientView struct {
-    IngredientID     int64
-    IngredientName   string
-    IngredientUnit   string
-    Quantity         float64
-    PackageQuantity  float64
-    PackagePrice     float64
-    CurrentPrice     float64
-    ProductURL       string
+	IngredientID    int64
+	IngredientName  string
+	IngredientUnit  string
+	Quantity        float64
+	PackageQuantity float64
+	PackagePrice    float64
+	CurrentPrice    float64
+	ProductURL      string
 }
 
-
 type TemplateData struct {
-	Title         string
-	Page          string
-	Error         string
-	Success       string
-	User          *users.User
-	MenuItems     []*MenuItemView
-	Categories    []*menu.MenuCategory
-	Ingredients   []*menu.Ingredient
-	Form          map[string]string
-	FormErrors    map[string]string
-	NeedsCode     bool
-	MaskedEmail   string
-	CountdownText string
-	IsAuthorized  bool
-	IsAdmin       bool
+	Title                  string
+	Page                   string
+	Error                  string
+	Success                string
+	User                   *users.User
+	Events                 []*eventdomain.Event
+	MenuItems              []*MenuItemView
+	Categories             []*menu.MenuCategory
+	Ingredients            []*menu.Ingredient
+	Venues                 []*venuedomain.Venue
+	SelectedVenue          int64
+	Event                  *eventdomain.Event
+	EventVenue             *venuedomain.EventVenue
+	EventMenu              []*eventdomain.EventMenuItem
+	EventEquipment         []*equipmentdomain.EventVenueEquipment
+	EventIngredientActuals map[string]*eventdomain.EventItemIngredient
+	EventEdit              bool
+	EventActualCosts       bool
+	SelectedMenu           map[int64]bool
+	Calculation            *functionmodule.CalculationResult
+	Form                   map[string]string
+	FormErrors             map[string]string
+	NeedsCode              bool
+	MaskedEmail            string
+	CountdownText          string
+	IsAuthorized           bool
+	IsAdmin                bool
+	CanCreateVenue         bool
+	DebugCode              string
 }
 
 type MailConfig struct {
@@ -104,13 +126,26 @@ type MailConfig struct {
 	From     string
 }
 
+type mailJob struct {
+	toEmail string
+	code    string
+	flow    string
+}
+
 type handler struct {
-	logger      *logger.Logger
-	userService *users.Service
-	otpService  *authotp.Service
-	menuService *menu.Service
-	staticDir   string
-	mail        MailConfig
+	logger           *logger.Logger
+	userService      *users.Service
+	otpService       *authotp.Service
+	sessionService   *authsession.Service
+	menuService      *menu.Service
+	eventService     *eventdomain.Service
+	venueService     *venuedomain.Service
+	equipmentService *equipmentdomain.Service
+	calculationInput *functionmodule.EventInputBuilder
+	staticDir        string
+	mail             MailConfig
+	mailQueue        chan mailJob
+	isDebug          bool
 }
 
 func buildMenuItemViews(
@@ -218,20 +253,34 @@ func buildMenuItemViews(
 func NewHandler(
 	userService *users.Service,
 	otpService *authotp.Service,
+	sessionService *authsession.Service,
 	menuService *menu.Service,
+	eventService *eventdomain.Service,
+	venueService *venuedomain.Service,
+	equipmentService *equipmentdomain.Service,
+	isDebug bool,
 	loger *logger.Logger,
 	mail MailConfig,
 ) apphandlers.Handler {
-	return &handler{
+	h := &handler{
 		logger: loger.
 			GetLoggerWithField("layer", "handler").
 			GetLoggerWithField("domain", "web"),
-		userService: userService,
-		otpService:  otpService,
-		menuService: menuService, // <- ЭТУ СТРОКУ НУЖНО ДОБАВИТЬ
-		staticDir:   filepath.Join("internal", "web", "static"),
-		mail:        mail,
+		userService:      userService,
+		otpService:       otpService,
+		sessionService:   sessionService,
+		menuService:      menuService,
+		eventService:     eventService,
+		venueService:     venueService,
+		equipmentService: equipmentService,
+		calculationInput: functionmodule.NewEventInputBuilder(eventService, venueService, menuService, equipmentService),
+		staticDir:        filepath.Join("internal", "web", "static"),
+		mail:             mail,
+		mailQueue:        make(chan mailJob, mailQueueSize),
+		isDebug:          isDebug,
 	}
+	go h.runMailWorker()
+	return h
 }
 
 func (h *handler) Register(router *httprouter.Router) {
@@ -251,19 +300,35 @@ func (h *handler) Register(router *httprouter.Router) {
 	router.GET(homeURL, h.ShowHome)
 	router.POST(logoutURL, h.Logout)
 	router.GET("/menu", h.ShowMenu)
+	router.GET("/venues", h.ShowVenues)
+	router.GET("/events/new", h.ShowEventCreate)
+	router.POST("/events", h.CreateEventFromWizard)
+	router.POST("/events/calculate", h.CalculateEventPreview)
+	router.GET("/events/view/:id", h.ShowEventCreated)
+	router.POST("/events/view/:id", h.UpdateEventFromPage)
+	router.POST("/events/delete/:id", h.DeleteEventFromProfile)
 }
 
 func (h *handler) ShowProfile(w http.ResponseWriter, r *http.Request, _ httprouter.Params) {
-	cookie, err := r.Cookie(authCookieName)
-	if err != nil || strings.TrimSpace(cookie.Value) == "" {
+	currentUser, err := h.currentUser(r)
+	if err != nil {
+		h.logger.WithError(err).Warn("failed to load current user from auth cookie")
 		http.Redirect(w, r, loginURL, http.StatusSeeOther)
 		return
+	}
+
+	events, err := h.eventService.ListEventsByAuthor(r.Context(), currentUser.ID, 100, 0)
+	if err != nil {
+		h.logger.WithError(err).Error("failed to load profile events")
+		events = []*eventdomain.Event{}
 	}
 
 	h.render(w, http.StatusOK, "profile.gohtml", TemplateData{
 		Title:        "Профиль",
 		Page:         "profile",
 		IsAuthorized: true,
+		User:         currentUser,
+		Events:       events,
 	})
 }
 
@@ -278,6 +343,7 @@ func (h *handler) ShowRegister(w http.ResponseWriter, r *http.Request, _ httprou
 
 func (h *handler) StartRegister(w http.ResponseWriter, r *http.Request, _ httprouter.Params) {
 	h.cleanupOTPs(r.Context())
+	h.cleanupSessions(r.Context())
 
 	if err := r.ParseForm(); err != nil {
 		h.render(w, http.StatusBadRequest, "register.gohtml", TemplateData{
@@ -380,7 +446,7 @@ func (h *handler) StartRegister(w http.ResponseWriter, r *http.Request, _ httpro
 		return
 	}
 
-	if err := h.sendVerificationCode(form["email"], code, "registration"); err != nil {
+	if err := h.enqueueVerificationCode(form["email"], code, "registration"); err != nil {
 		h.logger.WithError(err).Error("send register otp failed")
 		h.render(w, http.StatusInternalServerError, "register.gohtml", TemplateData{
 			Title:      "Регистрация",
@@ -395,6 +461,7 @@ func (h *handler) StartRegister(w http.ResponseWriter, r *http.Request, _ httpro
 	h.logger.
 		WithField("email", form["email"]).
 		WithField("flow", "registration").
+		WithField("debug_otp_code", h.debugOTPCode(code)).
 		Info("verification code sent")
 
 	h.render(w, http.StatusOK, "register.gohtml", TemplateData{
@@ -406,6 +473,7 @@ func (h *handler) StartRegister(w http.ResponseWriter, r *http.Request, _ httpro
 		NeedsCode:     true,
 		MaskedEmail:   maskEmail(form["email"]),
 		CountdownText: "Код действует 10 минут.",
+		DebugCode:     h.debugOTPCode(code),
 	})
 }
 
@@ -573,8 +641,18 @@ func (h *handler) ConfirmRegister(w http.ResponseWriter, r *http.Request, _ http
 		return
 	}
 
-	h.setAuthCookie(w, email)
-	http.Redirect(w, r, homeURL, http.StatusSeeOther)
+	if err := h.setAuthCookie(r.Context(), w, user.ID); err != nil {
+		h.logger.WithError(err).Error("create register session failed")
+		h.render(w, http.StatusInternalServerError, "register.gohtml", TemplateData{
+			Title:      "Регистрация",
+			Page:       "register",
+			Error:      "Не удалось создать сессию. Попробуй войти ещё раз.",
+			Form:       form,
+			FormErrors: map[string]string{},
+		})
+		return
+	}
+	http.Redirect(w, r, profileURL, http.StatusSeeOther)
 }
 
 func (h *handler) ShowLogin(w http.ResponseWriter, r *http.Request, _ httprouter.Params) {
@@ -672,7 +750,7 @@ func (h *handler) ResendRegisterCode(w http.ResponseWriter, r *http.Request, _ h
 		}
 	}
 
-	if err := h.sendVerificationCode(form["email"], code, "registration"); err != nil {
+	if err := h.enqueueVerificationCode(form["email"], code, "registration"); err != nil {
 		h.logger.WithError(err).Error("send resend register otp failed")
 		h.render(w, http.StatusInternalServerError, "register.gohtml", TemplateData{
 			Title:         "Подтверждение регистрации",
@@ -696,17 +774,20 @@ func (h *handler) ResendRegisterCode(w http.ResponseWriter, r *http.Request, _ h
 		NeedsCode:     true,
 		MaskedEmail:   maskEmail(form["email"]),
 		CountdownText: "Код действует 10 минут.",
+		DebugCode:     h.debugOTPCode(code),
 	})
 
 	h.logger.
 		WithField("email", form["email"]).
 		WithField("flow", "registration").
 		WithField("action", "resend").
+		WithField("debug_otp_code", h.debugOTPCode(code)).
 		Info("verification code resent")
 }
 
 func (h *handler) StartLogin(w http.ResponseWriter, r *http.Request, _ httprouter.Params) {
 	h.cleanupOTPs(r.Context())
+	h.cleanupSessions(r.Context())
 
 	if err := r.ParseForm(); err != nil {
 		h.render(w, http.StatusBadRequest, "login.gohtml", TemplateData{
@@ -805,7 +886,7 @@ func (h *handler) StartLogin(w http.ResponseWriter, r *http.Request, _ httproute
 		return
 	}
 
-	if err := h.sendVerificationCode(email, code, "login"); err != nil {
+	if err := h.enqueueVerificationCode(email, code, "login"); err != nil {
 		h.logger.WithError(err).Error("send login otp failed")
 		h.render(w, http.StatusInternalServerError, "login.gohtml", TemplateData{
 			Title:      "Вход",
@@ -826,7 +907,14 @@ func (h *handler) StartLogin(w http.ResponseWriter, r *http.Request, _ httproute
 		NeedsCode:     true,
 		MaskedEmail:   maskEmail(email),
 		CountdownText: "Код действует 10 минут.",
+		DebugCode:     h.debugOTPCode(code),
 	})
+
+	h.logger.
+		WithField("email", email).
+		WithField("flow", "login").
+		WithField("debug_otp_code", h.debugOTPCode(code)).
+		Info("verification code sent")
 }
 
 func (h *handler) ConfirmLogin(w http.ResponseWriter, r *http.Request, _ httprouter.Params) {
@@ -919,8 +1007,31 @@ func (h *handler) ConfirmLogin(w http.ResponseWriter, r *http.Request, _ httprou
 		WithField("flow", "login").
 		Info("verification code sent")
 
-	h.setAuthCookie(w, email)
-	http.Redirect(w, r, homeURL, http.StatusSeeOther)
+	user, err := h.userService.GetByEmail(r.Context(), email)
+	if err != nil {
+		h.logger.WithError(err).Error("get user after login verify failed")
+		h.render(w, http.StatusInternalServerError, "login.gohtml", TemplateData{
+			Title:      "Вход",
+			Page:       "login",
+			Error:      "Не удалось создать сессию. Попробуй войти ещё раз.",
+			Form:       form,
+			FormErrors: map[string]string{},
+		})
+		return
+	}
+
+	if err := h.setAuthCookie(r.Context(), w, user.ID); err != nil {
+		h.logger.WithError(err).Error("create login session failed")
+		h.render(w, http.StatusInternalServerError, "login.gohtml", TemplateData{
+			Title:      "Вход",
+			Page:       "login",
+			Error:      "Не удалось создать сессию. Попробуй войти ещё раз.",
+			Form:       form,
+			FormErrors: map[string]string{},
+		})
+		return
+	}
+	http.Redirect(w, r, profileURL, http.StatusSeeOther)
 }
 
 func (h *handler) ResendLoginCode(w http.ResponseWriter, r *http.Request, _ httprouter.Params) {
@@ -1009,7 +1120,7 @@ func (h *handler) ResendLoginCode(w http.ResponseWriter, r *http.Request, _ http
 		}
 	}
 
-	if err := h.sendVerificationCode(form["email"], code, "login"); err != nil {
+	if err := h.enqueueVerificationCode(form["email"], code, "login"); err != nil {
 		h.logger.WithError(err).Error("send resend login otp failed")
 		h.render(w, http.StatusInternalServerError, "login.gohtml", TemplateData{
 			Title:         "Подтверждение входа",
@@ -1033,31 +1144,23 @@ func (h *handler) ResendLoginCode(w http.ResponseWriter, r *http.Request, _ http
 		NeedsCode:     true,
 		MaskedEmail:   maskEmail(form["email"]),
 		CountdownText: "Код действует 10 минут.",
+		DebugCode:     h.debugOTPCode(code),
 	})
 
 	h.logger.
 		WithField("email", form["email"]).
 		WithField("flow", "login").
 		WithField("action", "resend").
+		WithField("debug_otp_code", h.debugOTPCode(code)).
 		Info("verification code resent")
 }
 
 func (h *handler) ShowHome(w http.ResponseWriter, r *http.Request, _ httprouter.Params) {
-	cookie, err := r.Cookie(authCookieName)
-	if err != nil || strings.TrimSpace(cookie.Value) == "" {
-		http.Redirect(w, r, loginURL, http.StatusSeeOther)
-		return
-	}
-
-	h.render(w, http.StatusOK, "home.gohtml", TemplateData{
-		Title:        "Главная",
-		Page:         "home",
-		IsAuthorized: true,
-	})
+	http.Redirect(w, r, profileURL, http.StatusSeeOther)
 }
 
 func (h *handler) Logout(w http.ResponseWriter, r *http.Request, _ httprouter.Params) {
-	h.clearAuthCookie(w)
+	h.clearAuthCookie(r, w)
 	http.Redirect(w, r, loginURL, http.StatusSeeOther)
 }
 
@@ -1091,20 +1194,51 @@ func (h *handler) render(w http.ResponseWriter, status int, page string, data Te
 	_, _ = buf.WriteTo(w)
 }
 
-func (h *handler) setAuthCookie(w http.ResponseWriter, email string) {
+func (h *handler) setAuthCookie(ctx context.Context, w http.ResponseWriter, userID int64) error {
+	token, err := h.sessionService.Create(ctx, userID, sessionTTL)
+	if err != nil {
+		return err
+	}
+
 	http.SetCookie(w, &http.Cookie{
 		Name:     authCookieName,
-		Value:    email,
+		Value:    token,
 		Path:     "/",
 		HttpOnly: true,
 		SameSite: http.SameSiteLaxMode,
 		MaxAge:   60 * 60 * 12,
 	})
+
+	http.SetCookie(w, &http.Cookie{
+		Name:     oldAuthCookieName,
+		Value:    "",
+		Path:     "/",
+		HttpOnly: true,
+		SameSite: http.SameSiteLaxMode,
+		MaxAge:   -1,
+	})
+
+	return nil
 }
 
-func (h *handler) clearAuthCookie(w http.ResponseWriter) {
+func (h *handler) clearAuthCookie(r *http.Request, w http.ResponseWriter) {
+	if cookie, err := r.Cookie(authCookieName); err == nil {
+		if err := h.sessionService.Delete(r.Context(), cookie.Value); err != nil {
+			h.logger.WithError(err).Warn("delete auth session failed")
+		}
+	}
+
 	http.SetCookie(w, &http.Cookie{
 		Name:     authCookieName,
+		Value:    "",
+		Path:     "/",
+		HttpOnly: true,
+		SameSite: http.SameSiteLaxMode,
+		MaxAge:   -1,
+	})
+
+	http.SetCookie(w, &http.Cookie{
+		Name:     oldAuthCookieName,
 		Value:    "",
 		Path:     "/",
 		HttpOnly: true,
@@ -1196,8 +1330,46 @@ func mapRegisterError(err error) (string, map[string]string) {
 
 	return "Исправьте ошибки в форме и попробуйте снова.", fieldErrors
 }
+func (h *handler) enqueueVerificationCode(toEmail, code, flow string) error {
+	job := mailJob{
+		toEmail: normalizeEmail(toEmail),
+		code:    code,
+		flow:    flow,
+	}
+	if job.toEmail == "" || job.code == "" {
+		return fmt.Errorf("mail job is incomplete")
+	}
+
+	select {
+	case h.mailQueue <- job:
+		h.logger.
+			WithField("email", job.toEmail).
+			WithField("flow", job.flow).
+			Info("verification email queued")
+		return nil
+	default:
+		return fmt.Errorf("mail queue is full")
+	}
+}
+
+func (h *handler) runMailWorker() {
+	for job := range h.mailQueue {
+		if err := h.sendVerificationCode(job.toEmail, job.code, job.flow); err != nil {
+			h.logger.
+				WithError(err).
+				WithField("email", job.toEmail).
+				WithField("flow", job.flow).
+				Error("async verification email send failed")
+		}
+	}
+}
+
 func (h *handler) sendVerificationCode(toEmail, code, flow string) error {
 	if h.mail.Host == "" || h.mail.Port == 0 || h.mail.Username == "" || h.mail.Password == "" || h.mail.From == "" {
+		if h.isDebug {
+			h.logger.Warn("smtp config is incomplete in debug mode; using on-page otp code")
+			return nil
+		}
 		return fmt.Errorf("smtp config is incomplete")
 	}
 
@@ -1223,19 +1395,34 @@ func (h *handler) sendVerificationCode(toEmail, code, flow string) error {
 			body,
 	)
 
+	if err := h.sendSMTPMessage(toEmail, message); err != nil {
+		if h.isDebug {
+			h.logger.WithError(err).Warn("smtp send failed in debug mode; using on-page otp code")
+			return nil
+		}
+
+		return err
+	}
+
+	return nil
+}
+
+func (h *handler) sendSMTPMessage(toEmail string, message []byte) error {
 	addr := fmt.Sprintf("%s:%d", h.mail.Host, h.mail.Port)
 
 	tlsConfig := &tls.Config{
 		ServerName: h.mail.Host,
+		MinVersion: tls.VersionTLS12,
 	}
 
-	conn, err := tls.Dial("tcp", addr, tlsConfig)
-	if err != nil {
-		return err
-	}
-	defer conn.Close()
+	var client *smtp.Client
+	var err error
 
-	client, err := smtp.NewClient(conn, h.mail.Host)
+	if h.mail.Port == 465 {
+		client, err = h.newImplicitTLSClient(addr, tlsConfig)
+	} else {
+		client, err = h.newStartTLSClient(addr, tlsConfig)
+	}
 	if err != nil {
 		return err
 	}
@@ -1243,33 +1430,81 @@ func (h *handler) sendVerificationCode(toEmail, code, flow string) error {
 
 	auth := smtp.PlainAuth("", h.mail.Username, h.mail.Password, h.mail.Host)
 	if err := client.Auth(auth); err != nil {
-		return err
+		return fmt.Errorf("smtp auth: %w", err)
 	}
 
 	if err := client.Mail(h.mail.From); err != nil {
-		return err
+		return fmt.Errorf("smtp mail from: %w", err)
 	}
 
 	if err := client.Rcpt(toEmail); err != nil {
-		return err
+		return fmt.Errorf("smtp rcpt to: %w", err)
 	}
 
 	w, err := client.Data()
 	if err != nil {
-		return err
+		return fmt.Errorf("smtp data: %w", err)
 	}
 
 	if _, err := w.Write(message); err != nil {
 		_ = w.Close()
-		return err
+		return fmt.Errorf("smtp write message: %w", err)
 	}
 
-	return w.Close()
+	if err := w.Close(); err != nil {
+		return fmt.Errorf("smtp close message: %w", err)
+	}
+
+	return nil
+}
+
+func (h *handler) newImplicitTLSClient(addr string, tlsConfig *tls.Config) (*smtp.Client, error) {
+	dialer := &net.Dialer{Timeout: 10 * time.Second}
+	conn, err := tls.DialWithDialer(dialer, "tcp", addr, tlsConfig)
+	if err != nil {
+		return nil, fmt.Errorf("smtp implicit tls connect: %w", err)
+	}
+
+	client, err := smtp.NewClient(conn, h.mail.Host)
+	if err != nil {
+		_ = conn.Close()
+		return nil, fmt.Errorf("smtp client over tls: %w", err)
+	}
+
+	return client, nil
+}
+
+func (h *handler) newStartTLSClient(addr string, tlsConfig *tls.Config) (*smtp.Client, error) {
+	conn, err := net.DialTimeout("tcp", addr, 10*time.Second)
+	if err != nil {
+		return nil, fmt.Errorf("smtp connect: %w", err)
+	}
+
+	client, err := smtp.NewClient(conn, h.mail.Host)
+	if err != nil {
+		_ = conn.Close()
+		return nil, fmt.Errorf("smtp client: %w", err)
+	}
+
+	if ok, _ := client.Extension("STARTTLS"); ok {
+		if err := client.StartTLS(tlsConfig); err != nil {
+			_ = client.Close()
+			return nil, fmt.Errorf("smtp starttls: %w", err)
+		}
+	}
+
+	return client, nil
 }
 
 func (h *handler) cleanupOTPs(ctx context.Context) {
 	if err := h.otpService.Cleanup(ctx); err != nil {
 		h.logger.WithError(err).Warn("cleanup expired otps failed")
+	}
+}
+
+func (h *handler) cleanupSessions(ctx context.Context) {
+	if err := h.sessionService.Cleanup(ctx); err != nil {
+		h.logger.WithError(err).Warn("cleanup expired sessions failed")
 	}
 }
 
@@ -1299,6 +1534,14 @@ func (h *handler) attemptsHint(ctx context.Context, email string, purpose authot
 	return fmt.Sprintf("Осталось попыток: %d.", item.AttemptsLeft)
 }
 
+func (h *handler) debugOTPCode(code string) string {
+	if !h.isDebug {
+		return ""
+	}
+
+	return code
+}
+
 func hashPassword(password string) (string, error) {
 	hash, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
 	if err != nil {
@@ -1313,12 +1556,6 @@ func checkPassword(hash, password string) error {
 }
 
 func (h *handler) ShowMenu(w http.ResponseWriter, r *http.Request, _ httprouter.Params) {
-	cookie, err := r.Cookie(authCookieName)
-	if err != nil || strings.TrimSpace(cookie.Value) == "" {
-		http.Redirect(w, r, loginURL, http.StatusSeeOther)
-		return
-	}
-
 	currentUser, err := h.currentUser(r)
 	if err != nil {
 		h.logger.WithError(err).Warn("failed to load current user from auth cookie")
@@ -1369,10 +1606,15 @@ func (h *handler) currentUser(r *http.Request) (*users.User, error) {
 		return nil, err
 	}
 
-	email := strings.TrimSpace(strings.ToLower(cookie.Value))
-	if email == "" {
+	token := strings.TrimSpace(cookie.Value)
+	if token == "" {
 		return nil, http.ErrNoCookie
 	}
 
-	return h.userService.GetByEmail(r.Context(), email)
+	session, err := h.sessionService.GetActive(r.Context(), token)
+	if err != nil {
+		return nil, err
+	}
+
+	return h.userService.GetByID(r.Context(), session.UserID)
 }

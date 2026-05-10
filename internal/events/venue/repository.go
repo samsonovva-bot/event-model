@@ -15,8 +15,10 @@ type VenueRepository interface {
 
 type VenuePriceRepository interface {
 	CreateVenuePrice(ctx context.Context, price *VenuePriceHistory) error
+	GetVenuePriceByID(ctx context.Context, id int64) (*VenuePriceHistory, error)
 	GetCurrentVenuePrice(ctx context.Context, venueID int64) (*VenuePriceHistory, error)
 	ListVenuePriceHistory(ctx context.Context, venueID int64) ([]*VenuePriceHistory, error)
+	UpdateVenuePrice(ctx context.Context, price *VenuePriceHistory) error
 	ChangeVenuePrice(
 		ctx context.Context,
 		venueID int64,

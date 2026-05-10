@@ -1,0 +1,956 @@
+{{ define "content" }}
+<section class="home-section">
+    <div class="home-hero-card">
+        <span class="eyebrow">{{ if .EventEdit }}Редактирование{{ else if .EventActualCosts }}Фактические затраты{{ else }}Мероприятие{{ end }}</span>
+        <h1>{{ .Event.Name }}</h1>
+        <p class="auth-text">
+            {{ if .EventEdit }}
+                Можно изменить только параметры, которые вводились при создании мероприятия.
+            {{ else if .EventActualCosts }}
+                Заполни фактические закупочные цены только для выбранных позиций мероприятия.
+            {{ else }}
+                Карточка мероприятия открыта в режиме просмотра.
+            {{ end }}
+        </p>
+        <div class="hero-actions" style="margin-top:22px;">
+            {{ if or .EventEdit .EventActualCosts }}
+                <a class="btn btn-secondary" href="/events/view/{{ .Event.ID }}">Отмена</a>
+            {{ else }}
+                <a class="btn btn-primary" href="/events/view/{{ .Event.ID }}?edit=1">Редактировать</a>
+                <a class="btn btn-secondary" href="/events/view/{{ .Event.ID }}?actual=1">Фактические затраты</a>
+            {{ end }}
+            <a class="btn btn-secondary" href="/profile">Профиль</a>
+        </div>
+    </div>
+
+    <div
+        id="event-calculation-panel"
+        class="event-calculation-panel"
+        data-event-id="{{ .Event.ID }}"
+        data-edit="{{ if .EventEdit }}1{{ else }}0{{ end }}"
+    >
+        <div class="card-head menu-card-head">
+            <div>
+                <h2>Расчет мероприятия</h2>
+                <p>{{ if .EventEdit }}Предварительный расчет обновляется без сохранения изменений.{{ else }}Расчет построен по сохраненным параметрам мероприятия.{{ end }}</p>
+            </div>
+            <span id="event-calculation-status" class="calculation-status">Готово</span>
+        </div>
+
+        <div class="calculation-grid">
+            <div class="calculation-item">
+                <span>Расчетные гости</span>
+                <strong id="calc-paid-guests">{{ if .Calculation }}{{ .Calculation.PaidGuests }}{{ else }}0{{ end }}</strong>
+            </div>
+            <div class="calculation-item">
+                <span>Минимум гостей для цены</span>
+                <strong id="calc-minimum-guests">{{ if .Calculation }}{{ .Calculation.Ticket.MinimumGuests }}{{ else }}0{{ end }}</strong>
+            </div>
+            <div class="calculation-item">
+                <span>Общая себестоимость с залогом</span>
+                <strong id="calc-total-with-deposit">{{ if .Calculation }}{{ printf "%.2f" .Calculation.Costs.TotalWithDeposit }} руб{{ else }}0 руб{{ end }}</strong>
+            </div>
+            <div class="calculation-item">
+                <span>Себестоимость на расчетного гостя</span>
+                <strong id="calc-cost-per-planned-guest">{{ if .Calculation }}{{ printf "%.2f" .Calculation.Ticket.CostPerPlannedGuest }} руб{{ else }}0 руб{{ end }}</strong>
+            </div>
+            <div class="calculation-item">
+                <span>Рекомендуемый билет</span>
+                <strong id="calc-recommended-ticket">{{ if .Calculation }}{{ printf "%.2f" .Calculation.Ticket.RecommendedTicket }} руб{{ else }}0 руб{{ end }}</strong>
+            </div>
+            <div class="calculation-item">
+                <span>Прибыль при минимуме гостей</span>
+                <div class="calculation-subline">
+                    <span>С возвратом</span>
+                    <strong id="calc-profit-min-with-deposit-return">{{ if .Calculation }}{{ printf "%.2f" .Calculation.Ticket.ProfitAtMinimumWithDepositReturn }} руб{{ else }}0 руб{{ end }}</strong>
+                    <small>На организатора: <b id="calc-profit-per-organizer-min-with-deposit-return">{{ if .Calculation }}{{ printf "%.2f" .Calculation.Ticket.ProfitPerOrganizerAtMinimumWithDepositReturn }} руб{{ else }}0 руб{{ end }}</b></small>
+                </div>
+                <div class="calculation-subline">
+                    <span>Без возврата</span>
+                    <strong id="calc-profit-min-without-deposit-return">{{ if .Calculation }}{{ printf "%.2f" .Calculation.Ticket.ProfitAtMinimumWithoutDepositReturn }} руб{{ else }}0 руб{{ end }}</strong>
+                    <small>На организатора: <b id="calc-profit-per-organizer-min-without-deposit-return">{{ if .Calculation }}{{ printf "%.2f" .Calculation.Ticket.ProfitPerOrganizerAtMinimumWithoutDepositReturn }} руб{{ else }}0 руб{{ end }}</b></small>
+                </div>
+            </div>
+            <div class="calculation-item">
+                <span>Прибыль при расчетных гостях</span>
+                <div class="calculation-subline">
+                    <span>С возвратом</span>
+                    <strong id="calc-profit-planned-with-deposit-return">{{ if .Calculation }}{{ printf "%.2f" .Calculation.Ticket.ProfitAtPlannedWithDepositReturn }} руб{{ else }}0 руб{{ end }}</strong>
+                    <small>На организатора: <b id="calc-profit-per-organizer-planned-with-deposit-return">{{ if .Calculation }}{{ printf "%.2f" .Calculation.Ticket.ProfitPerOrganizerAtPlannedWithDepositReturn }} руб{{ else }}0 руб{{ end }}</b></small>
+                </div>
+                <div class="calculation-subline">
+                    <span>Без возврата</span>
+                    <strong id="calc-profit-planned-without-deposit-return">{{ if .Calculation }}{{ printf "%.2f" .Calculation.Ticket.ProfitAtPlannedWithoutDepositReturn }} руб{{ else }}0 руб{{ end }}</strong>
+                    <small>На организатора: <b id="calc-profit-per-organizer-planned-without-deposit-return">{{ if .Calculation }}{{ printf "%.2f" .Calculation.Ticket.ProfitPerOrganizerAtPlannedWithoutDepositReturn }} руб{{ else }}0 руб{{ end }}</b></small>
+                </div>
+            </div>
+            <div class="calculation-item">
+                <span>Фактическая себестоимость</span>
+                <strong id="calc-actual-total-with-deposit">{{ if and .Calculation .Calculation.Costs.HasActualMenu }}{{ printf "%.2f" .Calculation.Costs.ActualTotalWithDeposit }} руб{{ else }}Заполни фактические цены{{ end }}</strong>
+            </div>
+            <div class="calculation-item">
+                <span>Фактическая прибыль при расчетных гостях</span>
+                <div class="calculation-subline">
+                    <span>С возвратом</span>
+                    <strong id="calc-actual-profit-planned-with-deposit-return">0 руб</strong>
+                    <small>На гостя: <b id="calc-actual-profit-per-guest-planned-with-deposit-return">0 руб</b></small>
+                </div>
+                <div class="calculation-subline">
+                    <span>Без возврата</span>
+                    <strong id="calc-actual-profit-planned-without-deposit-return">0 руб</strong>
+                    <small>На гостя: <b id="calc-actual-profit-per-guest-planned-without-deposit-return">0 руб</b></small>
+                </div>
+            </div>
+        </div>
+
+        <div class="calculation-breakdown">
+            <span>Аренда: <strong id="calc-venue-rent">{{ if .Calculation }}{{ printf "%.2f" .Calculation.Costs.VenueRent }} руб{{ else }}0 руб{{ end }}</strong></span>
+            <span>Оборудование: <strong id="calc-equipment">{{ if .Calculation }}{{ printf "%.2f" .Calculation.Costs.Equipment }} руб{{ else }}0 руб{{ end }}</strong></span>
+            <span>Меню: <strong id="calc-menu">{{ if .Calculation }}{{ printf "%.2f" .Calculation.Costs.Menu }} руб{{ else }}0 руб{{ end }}</strong></span>
+            <span>Залог: <strong id="calc-deposit">{{ if .Calculation }}{{ printf "%.2f" .Calculation.Costs.Deposit }} руб{{ else }}0 руб{{ end }}</strong></span>
+            <span id="calc-ticket-warning">{{ if and .Calculation .Calculation.Ticket.Warning }}{{ .Calculation.Ticket.Warning }}{{ end }}</span>
+        </div>
+    </div>
+
+    {{ if .EventEdit }}
+    <form id="event-edit-form" class="menu-table-card" action="/events/view/{{ .Event.ID }}" method="post">
+        <div class="event-step-block" style="margin-top:0;">
+            <div class="card-head">
+                <h2>Основные параметры</h2>
+                <p>Название, дата и ожидаемое количество гостей.</p>
+            </div>
+
+            <div class="event-form-grid">
+                <label class="form-field">
+                    <span>Название мероприятия</span>
+                    <input type="text" name="name" value="{{ .Event.Name }}" required>
+                </label>
+
+                <label class="form-field">
+                    <span>Дата аренды</span>
+                    <input
+                        type="text"
+                        name="rent_date"
+                        inputmode="numeric"
+                        placeholder="дд.мм.гггг"
+                        pattern="\d{2}\.\d{2}\.\d{4}"
+                        value="{{ .Event.EventDate.Format "02.01.2006" }}"
+                        required
+                    >
+                </label>
+
+                <label class="form-field">
+                    <span>Расчетное число посетителей, чел</span>
+                    <input type="number" name="population" min="0" step="1" value="{{ .Event.Population }}" required>
+                </label>
+
+                <label class="form-field">
+                    <span>Число членов команды, чел</span>
+                    <input type="number" name="team_members_count" min="0" step="1" value="{{ .Event.TeamCount }}" required>
+                </label>
+
+                <label class="form-field">
+                    <span>Минимум гостей для цены, чел</span>
+                    <input type="number" name="pricing_min_guests" min="1" step="1" data-manual="{{ if gt .Event.PricingMinGuests 0 }}1{{ else }}0{{ end }}" value="{{ if gt .Event.PricingMinGuests 0 }}{{ .Event.PricingMinGuests }}{{ else if .Calculation }}{{ .Calculation.Ticket.MinimumGuests }}{{ end }}">
+                </label>
+            </div>
+        </div>
+
+        <div class="event-step-block">
+            <div class="card-head">
+                <h2>Площадка и аренда</h2>
+                <p>Площадка, время аренды, стоимость часа и залог.</p>
+            </div>
+
+            <div id="venue-options" style="display:grid; gap:12px;">
+                {{ range .Venues }}
+                <label class="event-choice-row">
+                    <input
+                        type="radio"
+                        name="venue_id"
+                        value="{{ .ID }}"
+                        {{ if eq $.SelectedVenue .ID }}checked{{ end }}
+                        required
+                    >
+                    <span>
+                        <strong>{{ .Name }}</strong>
+                        <small>{{ .Address }} · {{ .Capacity }} чел · {{ printf "%.2f" .Area }} м2</small>
+                    </span>
+                </label>
+                {{ end }}
+            </div>
+
+            <div class="event-form-grid" style="margin-top:16px;">
+                <label class="form-field">
+                    <span>Время аренды, ч</span>
+                    <input type="number" name="rent_hours" min="0.5" step="0.5" value="{{ if .EventVenue }}{{ printf "%.2f" .EventVenue.RentHours }}{{ else }}0{{ end }}" required>
+                </label>
+
+                <label class="form-field">
+                    <span>Стоимость часа, руб</span>
+                    <input type="number" name="price_per_hour" min="0" step="0.01" value="{{ if .EventVenue }}{{ printf "%.2f" .EventVenue.PricePerHourSnapshot }}{{ else }}0{{ end }}" required>
+                </label>
+
+                <label class="form-field">
+                    <span>Залог, руб</span>
+                    <input type="number" name="deposit" min="0" step="0.01" value="{{ if .EventVenue }}{{ printf "%.2f" .EventVenue.DepositSnapshot }}{{ else }}0{{ end }}" required>
+                </label>
+            </div>
+
+            <div class="event-step-block" style="margin-top:20px;">
+                <div class="card-head">
+                    <h2>Оборудование</h2>
+                    <p>Можно изменить оборудование выбранной площадки.</p>
+                </div>
+                <div id="event-edit-equipment-list" style="display:grid; gap:12px;">
+                    <div class="menu-empty-state">Сначала выбери площадку.</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="event-step-block">
+            <div class="card-head menu-card-head">
+                <div>
+                    <h2>Меню</h2>
+                    <p>Можно изменить набор выбранных позиций меню. Количество пока остается расчетным.</p>
+                </div>
+            </div>
+
+            <table class="menu-table">
+                <thead>
+                    <tr>
+                        <th>Выбор</th>
+                        <th>Название</th>
+                        <th>Тип</th>
+                        <th>Категория</th>
+                        <th>Текущая цена</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{ range .MenuItems }}
+                    <tr data-category-name="{{ .CategoryName }}" data-item-name="{{ .Name }}">
+                        <td>
+                            <input
+                                type="checkbox"
+                                class="event-edit-menu-checkbox"
+                                name="menu_item_ids"
+                                value="{{ .ID }}"
+                                {{ if index $.SelectedMenu .ID }}checked{{ end }}
+                            >
+                        </td>
+                        <td><strong>{{ .Name }}</strong></td>
+                        <td>{{ .ItemType }}</td>
+                        <td>{{ .CategoryName }}</td>
+                        <td>{{ printf "%.2f" .CurrentPrice }} руб</td>
+                    </tr>
+                    {{ end }}
+                </tbody>
+            </table>
+
+            <div id="event-category-plan-block" class="event-category-plan-block" style="display:none;">
+                <div class="card-head">
+                    <h2>Расчет новых категорий</h2>
+                    <p>Для категорий без внутренней нормы укажи, как считать количество.</p>
+                </div>
+                <div id="event-category-plans" class="event-category-plans"></div>
+            </div>
+        </div>
+
+        <div class="event-form-actions">
+            <button type="submit" class="btn btn-primary">Сохранить изменения</button>
+            <a class="btn btn-secondary" href="/events/view/{{ .Event.ID }}">Отмена</a>
+        </div>
+    </form>
+    {{ else if .EventActualCosts }}
+    <form id="event-actual-costs-form" class="menu-table-card" action="/events/view/{{ .Event.ID }}" method="post">
+        <input type="hidden" name="form_mode" value="actual_costs">
+        <div class="event-step-block" style="margin-top:0;">
+            <div class="card-head">
+                <h2>Фактические затраты</h2>
+                <p>Заполняются только выбранные позиции меню. Для рецептурных позиций фактическая стоимость считается по ингредиентам.</p>
+            </div>
+
+            <table class="menu-table">
+                <thead>
+                    <tr>
+                        <th>Позиция</th>
+                        <th>Тип</th>
+                        <th>Плановая цена</th>
+                        <th>Фактическая стоимость закупки единицы</th>
+                        <th>Описание</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{ if .EventMenu }}
+                        {{ range .MenuItems }}
+                            {{ if index $.SelectedMenu .ID }}
+                            {{ $menuID := .ID }}
+                            <tr>
+                                <td><strong>{{ .Name }}</strong></td>
+                                <td>{{ .ItemType }}</td>
+                                <td>{{ printf "%.2f" .CurrentPrice }} руб</td>
+                                <td>
+                                    {{ if eq .ItemType "recipe" }}
+                                        <span class="muted-text">Считается по ингредиентам</span>
+                                    {{ else }}
+                                        <input type="hidden" name="actual_menu_item_id" value="{{ .ID }}">
+                                        <input
+                                            type="number"
+                                            name="actual_unit_price_{{ .ID }}"
+                                            min="0"
+                                            step="0.01"
+                                            value="{{ range $.EventMenu }}{{ if eq .MenuItemID $menuID }}{{ if gt .ActualUnitPrice 0.0 }}{{ printf "%.2f" .ActualUnitPrice }}{{ end }}{{ end }}{{ end }}"
+                                            placeholder="Например: 740"
+                                            style="min-width:150px;"
+                                        >
+                                    {{ end }}
+                                </td>
+                                <td>
+                                    {{ if eq .ItemType "recipe" }}
+                                        <span class="muted-text">Заполни ингредиенты ниже</span>
+                                    {{ else }}
+                                        <input
+                                            type="text"
+                                            name="actual_description_{{ .ID }}"
+                                            value="{{ range $.EventMenu }}{{ if eq .MenuItemID $menuID }}{{ with .Notes }}{{ . }}{{ end }}{{ end }}{{ end }}"
+                                            placeholder="Где закупали или почему дешевле"
+                                            style="min-width:220px;"
+                                        >
+                                    {{ end }}
+                                </td>
+                            </tr>
+                            {{ if eq .ItemType "recipe" }}
+                            <tr class="event-recipe-actual-row">
+                                <td></td>
+                                <td colspan="4">
+                                    <div class="event-recipe-actuals">
+                                        {{ range .Ingredients }}
+                                        {{ $ingredientKey := printf "%d_%d" $menuID .IngredientID }}
+                                        {{ $actual := index $.EventIngredientActuals $ingredientKey }}
+                                        <div class="event-recipe-actual-item">
+                                            <input type="hidden" name="actual_ingredient_menu_item_id" value="{{ $menuID }}">
+                                            <input type="hidden" name="actual_ingredient_id" value="{{ .IngredientID }}">
+                                            <div>
+                                                <strong>{{ .IngredientName }}</strong>
+                                                <small>{{ printf "%.3f" .Quantity }} {{ .IngredientUnit }} на единицу · упаковка {{ printf "%.3f" .PackageQuantity }} {{ .IngredientUnit }} · план {{ printf "%.2f" .PackagePrice }} руб</small>
+                                            </div>
+                                            <label class="form-field">
+                                                <span>Фактическая цена упаковки</span>
+                                                <input
+                                                    type="number"
+                                                    name="actual_ingredient_unit_price_{{ $ingredientKey }}"
+                                                    min="0"
+                                                    step="0.01"
+                                                    value="{{ with $actual }}{{ if gt .ActualUnitPrice 0.0 }}{{ printf "%.2f" .ActualUnitPrice }}{{ end }}{{ end }}"
+                                                    placeholder="Например: 320"
+                                                >
+                                            </label>
+                                            <label class="form-field">
+                                                <span>Описание</span>
+                                                <input
+                                                    type="text"
+                                                    name="actual_ingredient_description_{{ $ingredientKey }}"
+                                                    value="{{ with $actual }}{{ with .Notes }}{{ . }}{{ end }}{{ end }}"
+                                                    placeholder="Где закупали или почему дешевле"
+                                                >
+                                            </label>
+                                        </div>
+                                        {{ end }}
+                                    </div>
+                                </td>
+                            </tr>
+                            {{ end }}
+                            {{ end }}
+                        {{ end }}
+                    {{ else }}
+                        <tr>
+                            <td colspan="5" class="menu-empty-state">Позиции меню не выбраны.</td>
+                        </tr>
+                    {{ end }}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="event-form-actions">
+            <button type="submit" class="btn btn-primary">Сохранить фактические затраты</button>
+            <a class="btn btn-secondary" href="/events/view/{{ .Event.ID }}">Отмена</a>
+        </div>
+    </form>
+    {{ else }}
+    <div class="home-grid">
+        <article class="home-card">
+            <span class="card-step">Дата</span>
+            <h2>{{ .Event.EventDate.Format "02.01.2006" }}</h2>
+            <p>Расчетное число посетителей: {{ .Event.Population }} чел</p>
+            <p>Команда: {{ .Event.TeamCount }} чел</p>
+            {{ if .Calculation }}<p>Минимум гостей для цены: {{ .Calculation.Ticket.MinimumGuests }} чел</p>{{ end }}
+        </article>
+
+        <article class="home-card">
+            <span class="card-step">Площадка</span>
+            {{ if .EventVenue }}
+                {{ range .Venues }}
+                    {{ if eq $.SelectedVenue .ID }}
+                        <h2>{{ .Name }}</h2>
+                        <p>{{ .Address }} · {{ .Capacity }} чел · {{ printf "%.2f" .Area }} м2</p>
+                    {{ end }}
+                {{ end }}
+            {{ else }}
+                <h2>Не указана</h2>
+                <p>Связь с площадкой не найдена.</p>
+            {{ end }}
+        </article>
+
+        <article class="home-card">
+            <span class="card-step">Аренда</span>
+            {{ if .EventVenue }}
+                <h2>{{ printf "%.2f" .EventVenue.RentHours }} ч</h2>
+                <p>{{ printf "%.2f" .EventVenue.PricePerHourSnapshot }} руб/ч · залог {{ printf "%.2f" .EventVenue.DepositSnapshot }} руб</p>
+            {{ else }}
+                <h2>Не указана</h2>
+                <p>Условия аренды не найдены.</p>
+            {{ end }}
+        </article>
+    </div>
+
+    <div class="menu-table-card">
+        <div class="card-head">
+            <h2>Меню мероприятия</h2>
+            <p>Выбранные позиции меню без ручного редактирования количества.</p>
+        </div>
+
+        <table class="menu-table">
+            <thead>
+                <tr>
+                    <th>Название</th>
+                    <th>Тип</th>
+                    <th>Категория</th>
+                    <th>Snapshot-цена</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{ if .EventMenu }}
+                    {{ range .MenuItems }}
+                        {{ if index $.SelectedMenu .ID }}
+                        {{ $menuID := .ID }}
+                        <tr>
+                            <td><strong>{{ .Name }}</strong></td>
+                            <td>{{ .ItemType }}</td>
+                            <td>{{ .CategoryName }}</td>
+                            <td>
+                                {{ range $.EventMenu }}
+                                    {{ if eq .MenuItemID $menuID }}{{ printf "%.2f" .PlannedUnitPrice }} руб{{ end }}
+                                {{ end }}
+                            </td>
+                        </tr>
+                        {{ end }}
+                    {{ end }}
+                {{ else }}
+                    <tr>
+                        <td colspan="4" class="menu-empty-state">Позиции меню не выбраны.</td>
+                    </tr>
+                {{ end }}
+            </tbody>
+        </table>
+    </div>
+    {{ end }}
+</section>
+
+<script>
+const eventCalculationPanel = document.getElementById('event-calculation-panel');
+const eventEditForm = document.getElementById('event-edit-form');
+let eventCalculationTimer = null;
+const eventPlannedQuantities = {
+    {{ range .EventMenu }}
+    "{{ .MenuItemID }}": {{ printf "%.3f" .PlannedQuantity }},
+    {{ end }}
+};
+const selectedEventEquipment = new Map([
+    {{ range .EventEquipment }}
+    [{{ .EquipmentID }}, { quantity: {{ .Quantity }} }],
+    {{ end }}
+]);
+
+function eventFormatMoney(value) {
+    return `${new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 }).format(Number(value || 0))} руб`;
+}
+
+function eventEscapeHtml(value) {
+    return String(value ?? '')
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#039;');
+}
+
+function setCalculationStatus(text, isError = false) {
+    const status = document.getElementById('event-calculation-status');
+    if (!status) return;
+
+    status.textContent = text;
+    status.classList.toggle('is-error', isError);
+}
+
+function selectedEditMenuItemIDs() {
+    if (!eventEditForm) return [];
+
+    return Array.from(eventEditForm.querySelectorAll('.event-edit-menu-checkbox:checked'))
+        .map((item) => Number(item.value))
+        .filter((id) => id > 0);
+}
+
+function selectedEditEquipment() {
+    if (!eventEditForm) return [];
+
+    return Array.from(eventEditForm.querySelectorAll('.event-edit-equipment-checkbox:checked'))
+        .map((item) => {
+            const row = item.closest('.event-choice-row');
+            const quantityInput = row?.querySelector('.event-edit-equipment-quantity');
+            return {
+                venue_equipment_id: Number(item.value || 0),
+                quantity: Number(quantityInput?.value || 1)
+            };
+        })
+        .filter((item) => item.venue_equipment_id > 0 && item.quantity > 0);
+}
+
+async function loadEditVenueEquipment(venueID) {
+    const list = document.getElementById('event-edit-equipment-list');
+    if (!list) return;
+
+    if (!venueID) {
+        list.innerHTML = '<div class="menu-empty-state">Сначала выбери площадку.</div>';
+        return;
+    }
+
+    list.innerHTML = '<div class="menu-empty-state">Загрузка оборудования...</div>';
+
+    try {
+        const response = await fetch(`/venues/items/${venueID}/equipment`, {
+            credentials: 'same-origin'
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+            throw new Error(data.error || 'Не удалось загрузить оборудование');
+        }
+
+        const items = (data.items || []).filter((item) => item.is_available ?? item.IsAvailable ?? true);
+        if (items.length === 0) {
+            list.innerHTML = '<div class="menu-empty-state">У выбранной площадки пока нет оборудования.</div>';
+            return;
+        }
+
+        list.innerHTML = items.map((item) => {
+            const id = Number(item.id ?? item.ID ?? 0);
+            const equipmentID = Number(item.equipment_id ?? item.EquipmentID ?? 0);
+            const name = item.name ?? item.Name ?? '';
+            const description = item.description ?? item.Description ?? '';
+            const price = item.price ?? item.Price ?? 0;
+            const notes = item.notes ?? item.Notes ?? '';
+            const selected = selectedEventEquipment.get(equipmentID);
+            const checked = selected ? 'checked' : '';
+            const quantity = selected?.quantity || 1;
+
+            return `
+                <label class="event-choice-row">
+                    <input
+                        type="checkbox"
+                        class="event-edit-equipment-checkbox"
+                        name="equipment_venue_equipment_id"
+                        value="${eventEscapeHtml(id)}"
+                        ${checked}
+                    >
+                    <span>
+                        <strong>${eventEscapeHtml(name)}</strong>
+                        <small>
+                            ${eventEscapeHtml(eventFormatMoney(price))}
+                            ${notes ? ` · ${eventEscapeHtml(notes)}` : ''}
+                            ${description ? ` · ${eventEscapeHtml(description)}` : ''}
+                        </small>
+                    </span>
+                    <input
+                        type="number"
+                        class="event-edit-equipment-quantity"
+                        name="equipment_quantity_${eventEscapeHtml(id)}"
+                        min="1"
+                        step="1"
+                        value="${eventEscapeHtml(quantity)}"
+                        style="width:88px; padding:8px; border:1px solid var(--color-border); border-radius:8px;"
+                    >
+                </label>
+            `;
+        }).join('');
+    } catch (error) {
+        list.innerHTML = `<div class="menu-empty-state">${eventEscapeHtml(error.message || 'Не удалось загрузить оборудование')}</div>`;
+    }
+}
+
+const knownCalculationCategories = new Set([
+    'пицца', 'пиццы', 'pizza',
+    'сок', 'соки', 'напитки', 'juice',
+    'закуска', 'закуски', 'снеки', 'snacks'
+]);
+
+function normalizeEventCategoryName(value) {
+    return String(value || '').trim().toLowerCase().replaceAll('ё', 'е').replace(/\s+/g, ' ');
+}
+
+function isKnownCalculationCategory(categoryName) {
+    return knownCalculationCategories.has(normalizeEventCategoryName(categoryName));
+}
+
+function selectedEditMenuRows() {
+    if (!eventEditForm) return [];
+
+    return Array.from(eventEditForm.querySelectorAll('tr[data-category-name]'))
+        .filter((row) => row.querySelector('.event-edit-menu-checkbox')?.checked);
+}
+
+function currentCategoryPlanState() {
+    const state = {};
+    document.querySelectorAll('.event-category-plan-card').forEach((card) => {
+        const categoryName = card.dataset.categoryName || '';
+        if (!categoryName) return;
+
+        const strategy = card.querySelector('.event-category-strategy')?.value || 'manual';
+        const total = card.querySelector('.event-category-total')?.value || '';
+        const manual = {};
+        card.querySelectorAll('.event-menu-manual-quantity').forEach((input) => {
+            manual[input.dataset.menuItemId] = input.value;
+        });
+
+        state[categoryName] = { strategy, total, manual };
+    });
+    return state;
+}
+
+function unknownCategoryGroups() {
+    const groups = new Map();
+    selectedEditMenuRows().forEach((row) => {
+        const categoryName = row.dataset.categoryName || '';
+        if (!categoryName || isKnownCalculationCategory(categoryName)) return;
+
+        if (!groups.has(categoryName)) {
+            groups.set(categoryName, []);
+        }
+        groups.get(categoryName).push({
+            id: Number(row.querySelector('.event-edit-menu-checkbox')?.value || 0),
+            name: row.dataset.itemName || row.querySelector('strong')?.textContent || ''
+        });
+    });
+    return groups;
+}
+
+function escapeHtml(value) {
+    return String(value ?? '')
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#039;');
+}
+
+function renderCategoryPlanControls() {
+    const block = document.getElementById('event-category-plan-block');
+    const root = document.getElementById('event-category-plans');
+    if (!block || !root) return;
+
+    const previous = currentCategoryPlanState();
+    const groups = unknownCategoryGroups();
+    block.style.display = groups.size ? '' : 'none';
+
+    if (!groups.size) {
+        root.innerHTML = '';
+        return;
+    }
+
+    root.innerHTML = Array.from(groups.entries()).map(([categoryName, items]) => {
+        const state = previous[categoryName] || {};
+        const strategy = state.strategy || 'manual';
+        const total = state.total || '';
+
+        return `
+            <div class="event-category-plan-card" data-category-name="${escapeHtml(categoryName)}">
+                <input type="hidden" name="category_plan_name" value="${escapeHtml(categoryName)}">
+                <div class="event-category-plan-head">
+                    <strong>${escapeHtml(categoryName)}</strong>
+                    <select class="event-category-strategy" name="category_plan_strategy">
+                        <option value="equal_split" ${strategy === 'equal_split' ? 'selected' : ''}>Распределить поровну</option>
+                        <option value="manual" ${strategy === 'manual' ? 'selected' : ''}>Задать вручную</option>
+                    </select>
+                </div>
+                <label class="form-field event-category-total-field">
+                    <span>Общее количество в категории</span>
+                    <input type="number" class="event-category-total" name="category_plan_total_quantity" min="0" step="0.001" value="${escapeHtml(total)}">
+                </label>
+                <div class="event-manual-quantity-list">
+                    ${items.map((item) => {
+                        const value = state.manual?.[String(item.id)] ?? eventPlannedQuantities[String(item.id)] ?? '';
+                        return `
+                            <label class="form-field">
+                                <span>${escapeHtml(item.name)}</span>
+                                <input type="hidden" name="menu_quantity_id" value="${escapeHtml(item.id)}">
+                                <input type="number" class="event-menu-manual-quantity" name="menu_quantity_value" data-menu-item-id="${escapeHtml(item.id)}" min="0" step="0.001" value="${escapeHtml(value)}">
+                            </label>
+                        `;
+                    }).join('')}
+                </div>
+            </div>
+        `;
+    }).join('');
+
+    root.querySelectorAll('.event-category-plan-card').forEach(updateCategoryPlanVisibility);
+}
+
+function updateCategoryPlanVisibility(card) {
+    const strategy = card?.querySelector('.event-category-strategy')?.value || 'manual';
+    const totalField = card?.querySelector('.event-category-total-field');
+    const manualList = card?.querySelector('.event-manual-quantity-list');
+    if (totalField) totalField.style.display = strategy === 'equal_split' ? '' : 'none';
+    if (manualList) manualList.style.display = strategy === 'manual' ? '' : 'none';
+}
+
+function selectedCategoryPlans() {
+    return Array.from(document.querySelectorAll('.event-category-plan-card')).map((card) => ({
+        CategoryName: card.dataset.categoryName || '',
+        Strategy: card.querySelector('.event-category-strategy')?.value || 'manual',
+        TotalQuantity: Number(card.querySelector('.event-category-total')?.value || 0),
+        Rounding: 'balanced'
+    })).filter((item) => item.CategoryName);
+}
+
+function selectedMenuQuantities() {
+    return Array.from(document.querySelectorAll('.event-category-plan-card')).flatMap((card) => {
+        const strategy = card.querySelector('.event-category-strategy')?.value || 'manual';
+        if (strategy !== 'manual') return [];
+
+        return Array.from(card.querySelectorAll('.event-menu-manual-quantity')).map((input) => ({
+            menu_item_id: Number(input.dataset.menuItemId || 0),
+            quantity: Number(input.value || 0)
+        })).filter((item) => item.menu_item_id > 0);
+    });
+}
+
+function selectedMenuActuals() {
+    if (!eventEditForm) return [];
+
+    return selectedEditMenuItemIDs().flatMap((id) => {
+        const priceInput = eventEditForm.querySelector(`[name="actual_unit_price_${id}"]`);
+        if (!priceInput) return [];
+        const descriptionInput = eventEditForm.querySelector(`[name="actual_description_${id}"]`);
+        return [{
+            menu_item_id: id,
+            actual_unit_price: Number(priceInput?.value || 0),
+            description: descriptionInput?.value?.trim() || ''
+        }];
+    });
+}
+
+function selectedIngredientActuals() {
+    if (!eventEditForm) return [];
+    const selectedMenuIDs = new Set(selectedEditMenuItemIDs());
+
+    return Array.from(eventEditForm.querySelectorAll('.event-ingredient-actual-price')).map((input) => {
+        const menuItemID = Number(input.dataset.menuItemId || 0);
+        const ingredientID = Number(input.dataset.ingredientId || 0);
+        const descriptionInput = eventEditForm.querySelector(`[name="actual_ingredient_description_${menuItemID}_${ingredientID}"]`);
+        return {
+            menu_item_id: menuItemID,
+            ingredient_id: ingredientID,
+            actual_unit_price: Number(input.value || 0),
+            description: descriptionInput?.value?.trim() || ''
+        };
+    }).filter((item) => selectedMenuIDs.has(item.menu_item_id) && item.ingredient_id > 0);
+}
+
+function validateCategoryPlans() {
+    for (const card of document.querySelectorAll('.event-category-plan-card')) {
+        const categoryName = card.dataset.categoryName || 'категория';
+        const strategy = card.querySelector('.event-category-strategy')?.value || 'manual';
+        if (strategy === 'equal_split') {
+            const total = Number(card.querySelector('.event-category-total')?.value || 0);
+            if (!(total > 0)) {
+                alert(`Укажи общее количество для категории "${categoryName}"`);
+                return false;
+            }
+        }
+
+        if (strategy === 'manual') {
+            for (const input of card.querySelectorAll('.event-menu-manual-quantity')) {
+                if (!(Number(input.value || 0) > 0)) {
+                    alert(`Укажи количество для всех позиций категории "${categoryName}"`);
+                    return false;
+                }
+            }
+        }
+    }
+
+    return true;
+}
+
+function eventCalculationPayload() {
+    const eventID = Number(eventCalculationPanel?.dataset.eventId || 0);
+    const isEdit = eventCalculationPanel?.dataset.edit === '1';
+
+    if (!isEdit || !eventEditForm) {
+        return { event_id: eventID };
+    }
+
+    const venueInput = eventEditForm.querySelector('input[name="venue_id"]:checked');
+
+    return {
+        event_id: eventID,
+        name: eventEditForm.querySelector('[name="name"]')?.value?.trim() || '',
+        venue_id: Number(venueInput?.value || 0),
+        rent_date: eventEditForm.querySelector('[name="rent_date"]')?.value || '',
+        rent_hours: Number(eventEditForm.querySelector('[name="rent_hours"]')?.value || 0),
+        price_per_hour: Number(eventEditForm.querySelector('[name="price_per_hour"]')?.value || 0),
+        deposit: Number(eventEditForm.querySelector('[name="deposit"]')?.value || 0),
+        population: Number(eventEditForm.querySelector('[name="population"]')?.value || 0),
+        team_members_count: Number(eventEditForm.querySelector('[name="team_members_count"]')?.value || 0),
+        pricing_min_guests: Number(eventEditForm.querySelector('[name="pricing_min_guests"]')?.value || 0),
+        equipment: selectedEditEquipment(),
+        menu_item_ids: selectedEditMenuItemIDs(),
+        menu_quantities: selectedMenuQuantities(),
+        menu_actuals: selectedMenuActuals(),
+        ingredient_actuals: selectedIngredientActuals(),
+        category_plans: selectedCategoryPlans()
+    };
+}
+
+function renderEventCalculation(data) {
+    const costs = data.costs || {};
+    const ticket = data.ticket || {};
+    const actual = data.actual || {};
+
+    const values = {
+        'calc-paid-guests': data.paid_guests || ticket.paid_guests || 0,
+        'calc-minimum-guests': data.pricing_min_guests || ticket.minimum_guests || 0,
+        'calc-total-with-deposit': eventFormatMoney(costs.total_with_deposit ?? costs.cash_required),
+        'calc-cost-per-planned-guest': eventFormatMoney(ticket.cost_per_planned_guest ?? ticket.break_even_ticket),
+        'calc-recommended-ticket': eventFormatMoney(ticket.recommended_ticket),
+        'calc-profit-min-with-deposit-return': eventFormatMoney(ticket.profit_at_minimum_with_deposit_return),
+        'calc-profit-min-without-deposit-return': eventFormatMoney(ticket.profit_at_minimum_without_deposit_return ?? ticket.expected_profit_at_minimum),
+        'calc-profit-planned-with-deposit-return': eventFormatMoney(ticket.profit_at_planned_with_deposit_return),
+        'calc-profit-planned-without-deposit-return': eventFormatMoney(ticket.profit_at_planned_without_deposit_return),
+        'calc-profit-per-organizer-min-with-deposit-return': eventFormatMoney(ticket.profit_per_organizer_at_minimum_with_deposit_return),
+        'calc-profit-per-organizer-min-without-deposit-return': eventFormatMoney(ticket.profit_per_organizer_at_minimum_without_deposit_return),
+        'calc-profit-per-organizer-planned-with-deposit-return': eventFormatMoney(ticket.profit_per_organizer_at_planned_with_deposit_return),
+        'calc-profit-per-organizer-planned-without-deposit-return': eventFormatMoney(ticket.profit_per_organizer_at_planned_without_deposit_return),
+        'calc-actual-total-with-deposit': actual.available ? eventFormatMoney(actual.actual_total_with_deposit) : 'Заполни фактические цены',
+        'calc-actual-profit-planned-with-deposit-return': actual.available ? eventFormatMoney(actual.profit_at_planned_with_deposit_return) : eventFormatMoney(0),
+        'calc-actual-profit-planned-without-deposit-return': actual.available ? eventFormatMoney(actual.profit_at_planned_without_deposit_return) : eventFormatMoney(0),
+        'calc-actual-profit-per-guest-planned-with-deposit-return': actual.available ? eventFormatMoney(actual.profit_per_guest_at_planned_with_deposit_return) : eventFormatMoney(0),
+        'calc-actual-profit-per-guest-planned-without-deposit-return': actual.available ? eventFormatMoney(actual.profit_per_guest_at_planned_without_deposit_return) : eventFormatMoney(0),
+        'calc-venue-rent': eventFormatMoney(costs.venue_rent),
+        'calc-equipment': eventFormatMoney(costs.equipment),
+        'calc-menu': eventFormatMoney(costs.menu),
+        'calc-deposit': eventFormatMoney(costs.deposit)
+    };
+
+    Object.entries(values).forEach(([id, value]) => {
+        const node = document.getElementById(id);
+        if (node) node.textContent = value;
+    });
+
+    const warning = document.getElementById('calc-ticket-warning');
+    if (warning) warning.textContent = ticket.warning || '';
+}
+
+async function refreshEventCalculation() {
+    if (!eventCalculationPanel) return;
+
+    const payload = eventCalculationPayload();
+    if (eventCalculationPanel.dataset.edit === '1') {
+        if (!payload.venue_id || !payload.rent_hours || !payload.population || payload.menu_item_ids.length === 0) {
+            setCalculationStatus('Заполните данные');
+            return;
+        }
+    }
+
+    setCalculationStatus('Пересчет...');
+
+    try {
+        const response = await fetch('/events/calculate', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+            throw new Error(data.error || 'Не удалось выполнить расчет');
+        }
+
+        renderEventCalculation(data);
+        setCalculationStatus('Готово');
+    } catch (error) {
+        setCalculationStatus(error.message || 'Ошибка расчета', true);
+    }
+}
+
+function scheduleEventCalculation() {
+    clearTimeout(eventCalculationTimer);
+    eventCalculationTimer = setTimeout(refreshEventCalculation, 250);
+}
+
+function defaultPricingMinGuests(population) {
+    return Math.max(1, Math.ceil(Number(population || 0) * 0.6));
+}
+
+function maxPricingMinGuests(population) {
+    return Math.max(1, Math.floor(Number(population || 0) * 0.85));
+}
+
+function syncEditPricingMinGuests() {
+    if (!eventEditForm) return;
+
+    const populationInput = eventEditForm.querySelector('[name="population"]');
+    const pricingInput = eventEditForm.querySelector('[name="pricing_min_guests"]');
+    if (!populationInput || !pricingInput) return;
+
+    const population = Number(populationInput.value || 0);
+    pricingInput.max = population > 0 ? String(maxPricingMinGuests(population)) : '';
+    if (pricingInput.dataset.manual === '1') return;
+
+    pricingInput.value = population > 0 ? defaultPricingMinGuests(population) : '';
+}
+
+if (eventEditForm) {
+    eventEditForm.addEventListener('input', scheduleEventCalculation);
+    eventEditForm.addEventListener('change', scheduleEventCalculation);
+    eventEditForm.querySelector('[name="pricing_min_guests"]')?.addEventListener('input', (event) => {
+        event.target.dataset.manual = event.target.value ? '1' : '0';
+    });
+    eventEditForm.querySelector('[name="population"]')?.addEventListener('input', syncEditPricingMinGuests);
+    eventEditForm.addEventListener('change', (event) => {
+        if (event.target.name === 'venue_id') {
+            loadEditVenueEquipment(Number(event.target.value || 0));
+            scheduleEventCalculation();
+        }
+        if (event.target.classList?.contains('event-edit-menu-checkbox')) {
+            renderCategoryPlanControls();
+            scheduleEventCalculation();
+        }
+        if (event.target.classList?.contains('event-category-strategy')) {
+            updateCategoryPlanVisibility(event.target.closest('.event-category-plan-card'));
+            scheduleEventCalculation();
+        }
+    });
+    eventEditForm.addEventListener('submit', (event) => {
+        if (!validateCategoryPlans()) {
+            event.preventDefault();
+        }
+    });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    const selectedVenueInput = eventEditForm?.querySelector('input[name="venue_id"]:checked');
+    loadEditVenueEquipment(Number(selectedVenueInput?.value || 0));
+    renderCategoryPlanControls();
+    refreshEventCalculation();
+});
+</script>
+{{ end }}

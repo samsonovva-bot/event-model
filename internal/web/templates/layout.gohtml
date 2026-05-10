@@ -12,7 +12,7 @@
         <header class="site-header">
             <div class="container header-inner">
                 {{ if .IsAuthorized }}
-                    <a href="/" class="brand">Event Model</a>
+                    <a href="/profile" class="brand">Event Model</a>
                 {{ else }}
                     <div class="brand">Event Model</div>
                 {{ end }}
@@ -20,7 +20,9 @@
                 <nav class="main-nav">
                     {{ if .IsAuthorized }}
                         <a href="/profile" class="{{ if eq .Page "profile" }}active{{ end }}">Профиль</a>
+                        <a href="/events/new" class="{{ if eq .Page "events" }}active{{ end }}">Мероприятия</a>
                         <a href="/menu" class="{{ if eq .Page "menu" }}active{{ end }}">Меню</a> 
+                        <a href="/venues" class="{{ if eq .Page "venues" }}active{{ end }}">Площадки</a>
                         <form action="/logout" method="post" class="nav-inline-form">
                             <button type="submit" class="nav-link-button">Выйти</button>
                         </form>

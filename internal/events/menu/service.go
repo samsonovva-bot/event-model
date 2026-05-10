@@ -3,11 +3,11 @@ package menu
 import (
 	"context"
 	"errors"
-	"strings"
-	"unicode"
 	"github.com/jackc/pgconn"
 	"myapp/internal/events/common"
 	"myapp/pkg/logger"
+	"strings"
+	"unicode"
 )
 
 type Service struct {
@@ -137,7 +137,15 @@ func (s *Service) GetOrCreateMenuCategory(ctx context.Context, name string) (*Me
 		return nil, common.ErrNameRequired
 	}
 
-	existing, err := s.menuCategoryRepo.GetMenuCategoryBySlug(ctx, slug)
+	existing, err := s.menuCategoryRepo.GetMenuCategoryByName(ctx, name)
+	if err == nil {
+		return existing, nil
+	}
+	if !errors.Is(err, common.ErrNotFound) {
+		return nil, err
+	}
+
+	existing, err = s.menuCategoryRepo.GetMenuCategoryBySlug(ctx, slug)
 	if err == nil {
 		return existing, nil
 	}
@@ -152,7 +160,11 @@ func (s *Service) GetOrCreateMenuCategory(ctx context.Context, name string) (*Me
 	}
 
 	if err := s.menuCategoryRepo.CreateMenuCategory(ctx, category); err != nil {
-		existing, getErr := s.menuCategoryRepo.GetMenuCategoryBySlug(ctx, slug)
+		existing, getErr := s.menuCategoryRepo.GetMenuCategoryByName(ctx, name)
+		if getErr == nil {
+			return existing, nil
+		}
+		existing, getErr = s.menuCategoryRepo.GetMenuCategoryBySlug(ctx, slug)
 		if getErr == nil {
 			return existing, nil
 		}
@@ -298,22 +310,22 @@ func (s *Service) UpdateIngredient(ctx context.Context, item *Ingredient) error 
 }
 
 func (s *Service) DeleteIngredient(ctx context.Context, id int64) error {
-    if id <= 0 {
-        return common.ErrIngredientIDInvalid
-    }
+	if id <= 0 {
+		return common.ErrIngredientIDInvalid
+	}
 
-    s.log.WithField("ingredient_id", id).Info("service delete ingredient")
+	s.log.WithField("ingredient_id", id).Info("service delete ingredient")
 
-    err := s.ingredientRepo.DeleteIngredient(ctx, id)
-    if err == nil {
-        return nil
-    }
+	err := s.ingredientRepo.DeleteIngredient(ctx, id)
+	if err == nil {
+		return nil
+	}
 
-    if isForeignKeyViolation(err) {
-        return errors.New("Ингредиент нельзя удалить: он уже используется в одной или нескольких позициях меню")
-    }
+	if isForeignKeyViolation(err) {
+		return errors.New("Ингредиент нельзя удалить: он уже используется в одной или нескольких позициях меню")
+	}
 
-    return err
+	return err
 }
 
 func (s *Service) CreateMenuItem(ctx context.Context, item *MenuItem) error {
@@ -566,7 +578,7 @@ func (s *Service) CreateMenuItemWithRecipe(ctx context.Context, item *MenuItem, 
 					IsActive:        true,
 					Status:          "pending_review",
 				}
-				
+
 				if newIngredient.Unit == "" {
 					newIngredient.Unit = "pcs"
 				}
@@ -594,6 +606,11 @@ func (s *Service) CreateMenuItemWithRecipe(ctx context.Context, item *MenuItem, 
 		}
 
 		ingredients = resolvedIngredients
+		price, err := s.calculateRecipeCurrentPrice(ctx, resolvedIngredients)
+		if err != nil {
+			return err
+		}
+		item.CurrentPrice = price
 	}
 
 	if item.ItemType == "purchased" {
@@ -718,6 +735,11 @@ func (s *Service) UpdateMenuItemWithRecipe(ctx context.Context, item *MenuItem, 
 		}
 
 		ingredients = resolvedIngredients
+		price, err := s.calculateRecipeCurrentPrice(ctx, resolvedIngredients)
+		if err != nil {
+			return err
+		}
+		item.CurrentPrice = price
 	}
 
 	if item.ItemType == "purchased" {
@@ -735,6 +757,35 @@ func stringPtrOrNil(value string) *string {
 		return nil
 	}
 	return &value
+}
+
+func (s *Service) calculateRecipeCurrentPrice(ctx context.Context, ingredients []*MenuItemIngredient) (float64, error) {
+	var total float64
+	for _, link := range ingredients {
+		if link == nil {
+			continue
+		}
+		if link.IngredientID <= 0 || link.Quantity <= 0 {
+			return 0, common.ErrInvalidArgument
+		}
+
+		ingredient, err := s.ingredientRepo.GetIngredientByID(ctx, link.IngredientID)
+		if err != nil {
+			return 0, err
+		}
+
+		unitPrice := ingredient.CurrentPrice
+		if unitPrice <= 0 && ingredient.PackageQuantity > 0 {
+			unitPrice = ingredient.PackagePrice / ingredient.PackageQuantity
+		}
+		if unitPrice < 0 {
+			return 0, common.ErrPriceNegative
+		}
+
+		total += link.Quantity * unitPrice
+	}
+
+	return total, nil
 }
 
 func (s *Service) BatchCreateMenuItems(ctx context.Context, items []*MenuItem) ([]*MenuItem, error) {
@@ -795,36 +846,36 @@ func normalizeIngredientName(name string) string {
 }
 
 func isForeignKeyViolation(err error) bool {
-    var pgErr *pgconn.PgError
-    if errors.As(err, &pgErr) {
-        return pgErr.Code == "23503"
-    }
-    return false
+	var pgErr *pgconn.PgError
+	if errors.As(err, &pgErr) {
+		return pgErr.Code == "23503"
+	}
+	return false
 }
 
 func (s *Service) DeleteIngredients(ctx context.Context, ids []int64) (deletedIDs []int64, blockedIDs []int64, err error) {
-    if len(ids) == 0 {
-        return nil, nil, errors.New("не выбрано ни одного ингредиента")
-    }
+	if len(ids) == 0 {
+		return nil, nil, errors.New("не выбрано ни одного ингредиента")
+	}
 
-    for _, id := range ids {
-        if id <= 0 {
-            continue
-        }
+	for _, id := range ids {
+		if id <= 0 {
+			continue
+		}
 
-        delErr := s.ingredientRepo.DeleteIngredient(ctx, id)
-        if delErr == nil {
-            deletedIDs = append(deletedIDs, id)
-            continue
-        }
+		delErr := s.ingredientRepo.DeleteIngredient(ctx, id)
+		if delErr == nil {
+			deletedIDs = append(deletedIDs, id)
+			continue
+		}
 
-        if isForeignKeyViolation(delErr) {
-            blockedIDs = append(blockedIDs, id)
-            continue
-        }
+		if isForeignKeyViolation(delErr) {
+			blockedIDs = append(blockedIDs, id)
+			continue
+		}
 
-        return deletedIDs, blockedIDs, delErr
-    }
+		return deletedIDs, blockedIDs, delErr
+	}
 
-    return deletedIDs, blockedIDs, nil
+	return deletedIDs, blockedIDs, nil
 }

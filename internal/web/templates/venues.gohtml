@@ -1,0 +1,1312 @@
+{{ define "content" }}
+<section class="home-section">
+    <div class="home-hero-card">
+        <span class="eyebrow">Управление площадками</span>
+        <h1>Площадки</h1>
+        <p class="auth-text">
+            Создавай площадки и добавляй оборудование, которое доступно на конкретной площадке.
+        </p>
+    </div>
+
+    <div class="menu-table-card">
+        <div class="card-head menu-card-head">
+            <div>
+                <h2>Список площадок</h2>
+                <p>Название, вместимость, площадь, адрес и оборудование.</p>
+            </div>
+
+            {{ if .CanCreateVenue }}
+            <div style="display:flex; gap:12px;">
+                <button type="button" class="btn btn-secondary" onclick="toggleEquipmentCatalogModal(true)">
+                    Список оборудования
+                </button>
+                <button type="button" class="btn btn-primary" onclick="openVenueCreateModal()">
+                    Добавить площадку
+                </button>
+            </div>
+            {{ end }}
+        </div>
+
+        <table class="menu-table">
+            <thead>
+                <tr>
+                    <th>Название</th>
+                    <th>Вместимость</th>
+                    <th>Площадь</th>
+                    <th>Адрес</th>
+                    <th>Оборудование</th>
+                    <th>Действия</th>
+                </tr>
+            </thead>
+            <tbody id="venues-list">
+                <tr>
+                    <td colspan="6" class="menu-empty-state">Загрузка площадок...</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+{{ if .CanCreateVenue }}
+<div id="venue-create-modal" class="recipe-modal" style="display:none;">
+    <div class="recipe-modal-dialog" style="max-width: 980px;">
+        <div class="recipe-modal-header">
+            <h2 id="venue-modal-title">Добавить площадку</h2>
+            <button type="button" class="modal-close-btn" onclick="closeVenueCreateModal()">×</button>
+        </div>
+
+        <div class="recipe-modal-body">
+            <form id="venue-create-form" onsubmit="return false;">
+                <input type="hidden" id="venue-id">
+
+                <div class="form-group">
+                    <label for="venue-name">Название *</label>
+                    <input type="text" id="venue-name" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="venue-address">Адрес *</label>
+                    <input type="text" id="venue-address" required>
+                </div>
+
+                <div style="display:grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap:12px;">
+                    <div class="form-group">
+                        <label for="venue-capacity">Вместимость *</label>
+                        <input type="number" id="venue-capacity" min="1" step="1" placeholder="Например: 150" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="venue-area">Площадь *</label>
+                        <input type="number" id="venue-area" min="0.01" step="0.01" placeholder="Например: 250" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="venue-notes">Заметки</label>
+                    <textarea id="venue-notes" rows="3"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <div class="card-head ingredient-head">
+                        <h3>Оборудование</h3>
+                        <button type="button" class="btn btn-secondary" onclick="addVenueEquipmentRow()">
+                            Добавить оборудование
+                        </button>
+                    </div>
+
+                    <table class="ingredient-table">
+                        <thead>
+                            <tr>
+                                <th>Название</th>
+                                <th>Описание</th>
+                                <th>Стоимость</th>
+                                <th>Заметки</th>
+                                <th>Действие</th>
+                            </tr>
+                        </thead>
+                        <tbody id="venue-equipment-list"></tbody>
+                    </table>
+                </div>
+
+                <div id="venue-usage-history-section" class="form-group" style="display:none;">
+                    <div class="card-head ingredient-head">
+                        <h3>История цен</h3>
+                        <button type="button" class="btn btn-secondary" onclick="addVenueUsageHistory()">
+                            Добавить историю использования
+                        </button>
+                    </div>
+
+                    <div id="venue-usage-history-form" style="display:none; margin-bottom:16px; padding:14px; border:1px solid var(--line); border-radius:14px;">
+                        <input type="hidden" id="venue-usage-price-id">
+                        <div style="display:grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap:12px;">
+                            <div class="form-group">
+                                <label for="venue-usage-date">Дата бронирования *</label>
+                                <input type="text" id="venue-usage-date" inputmode="numeric" placeholder="31.01.2024">
+                            </div>
+                            <div class="form-group">
+                                <label for="venue-usage-hours">Время, ч *</label>
+                                <input type="number" id="venue-usage-hours" min="0.5" step="0.5" placeholder="6">
+                            </div>
+                            <div class="form-group">
+                                <label for="venue-usage-price">Стоимость часа, руб *</label>
+                                <input type="number" id="venue-usage-price" min="0" step="0.01" placeholder="12000">
+                            </div>
+                            <div class="form-group">
+                                <label for="venue-usage-deposit">Залог, руб *</label>
+                                <input type="number" id="venue-usage-deposit" min="0" step="0.01" placeholder="50000">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="venue-usage-comment">Комментарий</label>
+                            <input type="text" id="venue-usage-comment" placeholder="Например: субботний банкет">
+                        </div>
+                        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                            <button type="button" id="venue-usage-save-button" class="btn btn-primary" onclick="saveVenueUsageHistory()">Сохранить запись</button>
+                            <button type="button" class="btn btn-secondary" onclick="closeVenueUsageHistoryForm()">Отмена</button>
+                        </div>
+                    </div>
+
+                    <table class="ingredient-table">
+                        <thead>
+                            <tr>
+                                <th>Дата</th>
+                                <th>Время</th>
+                                <th>Стоимость часа</th>
+                                <th>Залог</th>
+                                <th>Комментарий</th>
+                                <th>Действие</th>
+                            </tr>
+                        </thead>
+                        <tbody id="venue-usage-history-list"></tbody>
+                    </table>
+                </div>
+            </form>
+        </div>
+
+        <div class="recipe-modal-footer">
+            <button type="button" id="venue-save-button" class="btn btn-primary" onclick="saveVenueForm()">Создать</button>
+            <button type="button" class="btn btn-secondary" onclick="closeVenueCreateModal()">Отмена</button>
+        </div>
+    </div>
+</div>
+{{ end }}
+
+<div id="equipment-catalog-modal" class="recipe-modal" style="display:none;">
+    <div class="recipe-modal-dialog" style="max-width: 980px;">
+        <div class="recipe-modal-header">
+            <h2>Список оборудования</h2>
+            <button type="button" class="modal-close-btn" onclick="toggleEquipmentCatalogModal(false)">×</button>
+        </div>
+
+        <div class="recipe-modal-body">
+            <table class="ingredient-table">
+                <thead>
+                    <tr>
+                        <th>Название</th>
+                        <th>Описание</th>
+                        {{ if .IsAdmin }}
+                        <th>Действия</th>
+                        {{ end }}
+                    </tr>
+                </thead>
+                <tbody id="equipment-catalog-list">
+                    <tr>
+                        <td colspan="{{ if .IsAdmin }}3{{ else }}2{{ end }}" class="menu-empty-state">Загрузка оборудования...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{{ if .IsAdmin }}
+<div id="equipment-edit-modal" class="recipe-modal" style="display:none;">
+    <div class="recipe-modal-dialog" style="max-width: 560px;">
+        <div class="recipe-modal-header">
+            <h2>Редактировать оборудование</h2>
+            <button type="button" class="modal-close-btn" onclick="closeEquipmentEditModal()">×</button>
+        </div>
+
+        <div class="recipe-modal-body">
+            <form id="equipment-edit-form" onsubmit="return false;">
+                <input type="hidden" id="equipment-edit-id">
+
+                <div class="form-group">
+                    <label for="equipment-edit-name">Название *</label>
+                    <input type="text" id="equipment-edit-name" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="equipment-edit-description">Описание</label>
+                    <textarea id="equipment-edit-description" rows="4"></textarea>
+                </div>
+            </form>
+        </div>
+
+        <div class="recipe-modal-footer">
+            <button type="button" class="btn btn-primary" onclick="saveEquipmentCatalogItem()">Сохранить</button>
+            <button type="button" class="btn btn-secondary" onclick="closeEquipmentEditModal()">Отмена</button>
+        </div>
+    </div>
+</div>
+{{ end }}
+
+<div id="venue-price-chart-modal" class="recipe-modal" style="display:none;">
+    <div class="recipe-modal-dialog" style="max-width: 1040px;">
+        <div class="recipe-modal-header">
+            <div>
+                <h2 id="venue-price-chart-title">История цен</h2>
+                <p id="venue-price-chart-subtitle" class="auth-text" style="margin:6px 0 0;">Стоимость часа по датам использования площадки.</p>
+            </div>
+            <button type="button" class="modal-close-btn" onclick="closeVenuePriceChartModal()">×</button>
+        </div>
+
+        <div class="recipe-modal-body">
+            <div id="venue-price-chart-empty" class="menu-empty-state" style="display:none;">История цен пока не добавлена.</div>
+            <div id="venue-price-chart-wrap" class="venue-price-chart-wrap">
+                <svg id="venue-price-chart" class="venue-price-chart" viewBox="0 0 920 420" role="img" aria-label="График истории цен площадки"></svg>
+                <div id="venue-price-chart-tooltip" class="venue-price-chart-tooltip" style="display:none;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<datalist id="equipment-list"></datalist>
+<input type="hidden" id="venues-return-to" value="{{ index .Form "return_to" }}">
+
+<script>
+const isAdmin = {{ if .IsAdmin }}true{{ else }}false{{ end }};
+const canCreateVenue = {{ if .CanCreateVenue }}true{{ else }}false{{ end }};
+const currentUserID = {{ if .User }}{{ .User.ID }}{{ else }}0{{ end }};
+const returnTo = document.getElementById('venues-return-to')?.value || '';
+let equipmentCatalog = [];
+let venuesByID = new Map();
+let venueEquipmentByID = new Map();
+let venuePriceHistoryByID = new Map();
+
+function field(item, lowerName, upperName) {
+    return item?.[lowerName] ?? item?.[upperName];
+}
+
+function escapeHtml(value) {
+    return String(value ?? '')
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#039;');
+}
+
+function inlineJSString(value) {
+    return escapeHtml(JSON.stringify(String(value ?? '')));
+}
+
+function formatNumber(value) {
+    const number = Number(value || 0);
+
+    return new Intl.NumberFormat('ru-RU', {
+        maximumFractionDigits: 2
+    }).format(number);
+}
+
+function formatCapacity(value) {
+    return `${formatNumber(value)} чел`;
+}
+
+function formatArea(value) {
+    return `${formatNumber(value)} м2`;
+}
+
+function formatMoney(value) {
+    return `${formatNumber(value)} руб`;
+}
+
+async function requestJSON(url, options = {}) {
+    const response = await fetch(url, {
+        credentials: 'same-origin',
+        ...options
+    });
+
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+        throw new Error(data.error || 'Ошибка запроса');
+    }
+
+    return data;
+}
+
+async function loadEquipmentCatalog() {
+    const data = await requestJSON('/equipment?limit=500');
+    equipmentCatalog = data.items || [];
+    renderEquipmentDatalist();
+    renderEquipmentCatalogList();
+}
+
+function renderEquipmentDatalist() {
+    const datalist = document.getElementById('equipment-list');
+    if (!datalist) return;
+
+    datalist.innerHTML = equipmentCatalog.map((item) => {
+        const id = field(item, 'id', 'ID');
+        const name = field(item, 'name', 'Name');
+        return `<option value="${escapeHtml(name)}" data-id="${id}">${escapeHtml(name)}</option>`;
+    }).join('');
+}
+
+function renderEquipmentCatalogList() {
+    const tbody = document.getElementById('equipment-catalog-list');
+    if (!tbody) return;
+
+    const colspan = isAdmin ? 3 : 2;
+    if (equipmentCatalog.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="${colspan}" class="menu-empty-state">Пока нет оборудования.</td></tr>`;
+        return;
+    }
+
+    tbody.innerHTML = equipmentCatalog.map((item) => {
+        const id = Number(field(item, 'id', 'ID') || 0);
+        const name = field(item, 'name', 'Name') || '';
+        const description = field(item, 'description', 'Description') || '';
+        const actions = isAdmin ? `
+            <td>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button type="button" class="btn btn-secondary btn-small" onclick="openEquipmentEditModal(${id})">Редактировать</button>
+                    <button type="button" class="btn btn-secondary btn-small" onclick="deleteEquipmentCatalogItem(${id}, ${inlineJSString(name)})">Удалить</button>
+                </div>
+            </td>
+        ` : '';
+
+        return `
+            <tr>
+                <td><strong>${escapeHtml(name)}</strong></td>
+                <td>${escapeHtml(description || '—')}</td>
+                ${actions}
+            </tr>
+        `;
+    }).join('');
+}
+
+function toggleEquipmentCatalogModal(show) {
+    const modal = document.getElementById('equipment-catalog-modal');
+    if (!modal) return;
+
+    if (show) {
+        renderEquipmentCatalogList();
+    }
+    modal.style.display = show ? 'flex' : 'none';
+}
+
+function openEquipmentEditModal(id) {
+    if (!isAdmin) return;
+
+    const item = equipmentCatalog.find((equipment) => Number(field(equipment, 'id', 'ID') || 0) === Number(id));
+    if (!item) {
+        alert('Не удалось найти оборудование');
+        return;
+    }
+
+    document.getElementById('equipment-edit-id').value = Number(field(item, 'id', 'ID'));
+    document.getElementById('equipment-edit-name').value = field(item, 'name', 'Name') || '';
+    document.getElementById('equipment-edit-description').value = field(item, 'description', 'Description') || '';
+    document.getElementById('equipment-edit-modal').style.display = 'flex';
+}
+
+function closeEquipmentEditModal() {
+    const modal = document.getElementById('equipment-edit-modal');
+    const form = document.getElementById('equipment-edit-form');
+    if (form) form.reset();
+    if (modal) modal.style.display = 'none';
+}
+
+async function saveEquipmentCatalogItem() {
+    if (!isAdmin) return;
+
+    const id = Number(document.getElementById('equipment-edit-id').value || 0);
+    const name = document.getElementById('equipment-edit-name').value.trim();
+    const description = document.getElementById('equipment-edit-description').value.trim();
+
+    if (!(id > 0)) {
+        alert('Некорректный ID оборудования');
+        return;
+    }
+    if (!name) {
+        alert('Введите название оборудования');
+        return;
+    }
+
+    try {
+        await requestJSON(`/equipment/${id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, description })
+        });
+
+        closeEquipmentEditModal();
+        await loadEquipmentCatalog();
+        renderEquipmentCatalogList();
+        await loadVenues();
+    } catch (error) {
+        alert(error.message || 'Не удалось сохранить оборудование');
+    }
+}
+
+async function deleteEquipmentCatalogItem(id, name) {
+    if (!isAdmin) return;
+
+    const confirmed = window.confirm(`Удалить оборудование "${name}" из справочника?`);
+    if (!confirmed) return;
+
+    try {
+        await requestJSON(`/equipment/${id}`, {
+            method: 'DELETE'
+        });
+
+        await loadEquipmentCatalog();
+        renderEquipmentCatalogList();
+        await loadVenues();
+    } catch (error) {
+        alert(error.message || 'Не удалось удалить оборудование');
+    }
+}
+
+function findEquipmentByName(name) {
+    const normalized = String(name || '').trim().toLowerCase();
+    return equipmentCatalog.find((item) => {
+        return String(field(item, 'name', 'Name') || '').trim().toLowerCase() === normalized;
+    });
+}
+
+function emptyVenuesRow(message) {
+    return `<tr><td colspan="6" class="menu-empty-state">${escapeHtml(message)}</td></tr>`;
+}
+
+function canManageVenue(venue) {
+    const createdBy = Number(field(venue, 'created_by', 'CreatedBy') || 0);
+    return isAdmin || (currentUserID > 0 && createdBy === currentUserID);
+}
+
+async function loadVenues() {
+    const tbody = document.getElementById('venues-list');
+
+    try {
+        const data = await requestJSON('/venues/items?limit=100');
+        const venues = data.items || [];
+
+        venuesByID.clear();
+        venueEquipmentByID.clear();
+
+        if (venues.length === 0) {
+            tbody.innerHTML = emptyVenuesRow('Пока нет ни одной площадки.');
+            return;
+        }
+
+        const rows = await Promise.all(venues.map(async (venue) => {
+            const id = Number(field(venue, 'id', 'ID'));
+            const equipmentData = await requestJSON(`/venues/items/${id}/equipment`).catch(() => ({ items: [] }));
+            const equipment = equipmentData.items || [];
+            const normalizedVenue = { ...venue, equipment };
+
+            venuesByID.set(id, normalizedVenue);
+
+            equipment.forEach((item) => {
+                const venueEquipmentID = Number(field(item, 'id', 'ID'));
+                if (venueEquipmentID > 0) {
+                    venueEquipmentByID.set(venueEquipmentID, item);
+                }
+            });
+
+            return renderVenueRow(normalizedVenue, equipment);
+        }));
+
+        tbody.innerHTML = rows.join('');
+    } catch (error) {
+        tbody.innerHTML = emptyVenuesRow(error.message || 'Не удалось загрузить площадки');
+    }
+}
+
+function renderVenueRow(venue, equipment) {
+    const id = Number(field(venue, 'id', 'ID'));
+    const name = field(venue, 'name', 'Name');
+    const capacity = field(venue, 'capacity', 'Capacity');
+    const area = field(venue, 'area', 'Area');
+    const address = field(venue, 'address', 'Address');
+    const notes = field(venue, 'notes', 'Notes');
+
+    const equipmentHTML = equipment.length > 0
+        ? `<div style="display:grid; gap:8px;">${equipment.map(renderVenueEquipment).join('')}</div>`
+        : '<span style="opacity:0.7;">Не добавлено</span>';
+
+    return `
+        <tr>
+            <td>
+                <strong>${escapeHtml(name)}</strong>
+                ${notes ? `<div style="margin-top:6px; opacity:0.75; font-size:13px;">${escapeHtml(notes)}</div>` : ''}
+            </td>
+            <td>${escapeHtml(formatCapacity(capacity))}</td>
+            <td>${escapeHtml(formatArea(area))}</td>
+            <td>${escapeHtml(address)}</td>
+            <td>${equipmentHTML}</td>
+            <td>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button type="button" class="btn btn-secondary btn-small" onclick="openVenuePriceChartModal(${id})">История цен</button>
+                    ${canCreateVenue && canManageVenue(venue) ? `<button type="button" class="btn btn-secondary btn-small" onclick="openVenueEditModal(${id})">Редактировать</button>` : ''}
+                    ${canCreateVenue && canManageVenue(venue) ? `<button type="button" class="btn btn-secondary btn-small" onclick="deleteVenue(${id}, ${inlineJSString(name)})">Удалить</button>` : ''}
+                </div>
+            </td>
+        </tr>
+    `;
+}
+
+function renderVenueEquipment(item) {
+    const id = Number(field(item, 'id', 'ID'));
+    const venueID = Number(field(item, 'venue_id', 'VenueID'));
+    const name = field(item, 'name', 'Name');
+    const description = field(item, 'description', 'Description');
+    const price = field(item, 'price', 'Price') ?? 0;
+    const notes = field(item, 'notes', 'Notes');
+
+    const actionsHTML = isAdmin ? `
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+            <button type="button" class="btn btn-secondary btn-small" onclick="openVenueEditModal(${venueID})">Редактировать</button>
+            <button type="button" class="btn btn-secondary btn-small" onclick="deleteVenueEquipment(${id}, ${inlineJSString(name)})">Удалить</button>
+        </div>
+    ` : '';
+
+    return `
+        <div style="padding:10px 0; border-bottom:1px solid rgba(255,255,255,0.08);">
+            <div style="font-weight:700;">${escapeHtml(name)}</div>
+            <div style="margin-top:4px; opacity:0.8; font-size:13px;">
+                Стоимость: ${escapeHtml(formatMoney(price))}
+                ${notes ? ` · ${escapeHtml(notes)}` : ''}
+            </div>
+            ${description ? `<div style="margin-top:4px; opacity:0.7; font-size:13px;">${escapeHtml(description)}</div>` : ''}
+            ${actionsHTML}
+        </div>
+    `;
+}
+
+function openVenueCreateModal() {
+    if (!canCreateVenue) return;
+
+    const modal = document.getElementById('venue-create-modal');
+    const form = document.getElementById('venue-create-form');
+    const equipmentList = document.getElementById('venue-equipment-list');
+
+    if (form) form.reset();
+    document.getElementById('venue-id').value = '';
+    document.getElementById('venue-modal-title').textContent = 'Добавить площадку';
+    document.getElementById('venue-save-button').textContent = 'Создать';
+    document.getElementById('venue-save-button').style.display = 'inline-flex';
+    document.getElementById('venue-usage-history-section').style.display = 'none';
+
+    if (equipmentList) equipmentList.innerHTML = '';
+    if (modal) modal.style.display = 'flex';
+}
+
+async function openVenueEditModal(id) {
+    const venue = venuesByID.get(Number(id));
+    if (!venue || !canManageVenue(venue)) {
+        alert('Не удалось найти площадку');
+        return;
+    }
+
+    document.getElementById('venue-id').value = Number(field(venue, 'id', 'ID'));
+    document.getElementById('venue-name').value = field(venue, 'name', 'Name') || '';
+    document.getElementById('venue-address').value = field(venue, 'address', 'Address') || '';
+    document.getElementById('venue-capacity').value = field(venue, 'capacity', 'Capacity') || '';
+    document.getElementById('venue-area').value = field(venue, 'area', 'Area') || '';
+    document.getElementById('venue-notes').value = field(venue, 'notes', 'Notes') || '';
+    document.getElementById('venue-modal-title').textContent = 'Редактировать площадку';
+    document.getElementById('venue-save-button').textContent = 'Сохранить';
+    document.getElementById('venue-save-button').style.display = 'inline-flex';
+    document.getElementById('venue-usage-history-section').style.display = 'block';
+    closeVenueUsageHistoryForm();
+
+    const equipmentList = document.getElementById('venue-equipment-list');
+    equipmentList.innerHTML = '';
+    (venue.equipment || []).forEach((item) => addVenueEquipmentRow(item));
+
+    document.getElementById('venue-create-modal').style.display = 'flex';
+    await loadVenueUsageHistory(Number(id));
+}
+
+function closeVenueCreateModal() {
+    const modal = document.getElementById('venue-create-modal');
+    if (modal) modal.style.display = 'none';
+}
+
+function addVenueEquipmentRow(equipment = null) {
+    if (!canCreateVenue && !isAdmin) return;
+
+    const tbody = document.getElementById('venue-equipment-list');
+    if (!tbody) return;
+
+    const id = Number(field(equipment, 'id', 'ID') || 0);
+    const name = field(equipment, 'name', 'Name') || '';
+    const description = field(equipment, 'description', 'Description') || '';
+    const price = field(equipment, 'price', 'Price') ?? '';
+    const notes = field(equipment, 'notes', 'Notes') || '';
+
+    const row = document.createElement('tr');
+    row.innerHTML = `
+        <td>
+            <input type="hidden" class="venue-equipment-id" value="${id}">
+            <input
+                type="text"
+                class="venue-equipment-name"
+                list="equipment-list"
+                value="${escapeHtml(name)}"
+                placeholder="Выберите или введите новое"
+                style="width:100%; padding:8px; border:1px solid var(--color-border); border-radius:8px;"
+            >
+        </td>
+        <td>
+            <textarea
+                class="venue-equipment-description"
+                rows="2"
+                placeholder="Описание нового оборудования"
+                style="width:100%; padding:8px; border:1px solid var(--color-border); border-radius:8px;"
+            >${escapeHtml(description)}</textarea>
+        </td>
+        <td>
+            <input
+                type="number"
+                class="venue-equipment-price"
+                min="0"
+                step="0.01"
+                value="${escapeHtml(price)}"
+                placeholder="Стоимость, руб"
+                style="width:100%; padding:8px; border:1px solid var(--color-border); border-radius:8px;"
+            >
+        </td>
+        <td>
+            <input
+                type="text"
+                class="venue-equipment-notes"
+                value="${escapeHtml(notes)}"
+                placeholder="Например: входит в аренду"
+                style="width:100%; padding:8px; border:1px solid var(--color-border); border-radius:8px;"
+            >
+        </td>
+        <td>
+            <button type="button" class="btn btn-secondary btn-small" onclick="this.closest('tr').remove()">Удалить</button>
+        </td>
+    `;
+
+    const nameInput = row.querySelector('.venue-equipment-name');
+    const descriptionInput = row.querySelector('.venue-equipment-description');
+
+    const syncEquipmentMode = () => {
+        const existing = findEquipmentByName(nameInput.value);
+        if (existing) {
+            descriptionInput.value = field(existing, 'description', 'Description') || '';
+            descriptionInput.disabled = true;
+        } else {
+            descriptionInput.disabled = false;
+        }
+    };
+
+    nameInput.addEventListener('input', syncEquipmentMode);
+    nameInput.addEventListener('change', syncEquipmentMode);
+    syncEquipmentMode();
+
+    tbody.appendChild(row);
+}
+
+function collectVenueEquipment() {
+    const rows = Array.from(document.querySelectorAll('#venue-equipment-list tr'));
+    const equipment = [];
+
+    for (const row of rows) {
+        const idInput = row.querySelector('.venue-equipment-id');
+        const nameInput = row.querySelector('.venue-equipment-name');
+        const descriptionInput = row.querySelector('.venue-equipment-description');
+        const priceInput = row.querySelector('.venue-equipment-price');
+        const notesInput = row.querySelector('.venue-equipment-notes');
+
+        const id = Number(idInput?.value || 0);
+        const name = nameInput.value.trim();
+        const price = priceInput.value ? Number(priceInput.value) : 0;
+
+        if (!name) {
+            throw new Error('У каждого оборудования должно быть название');
+        }
+
+        if (price < 0) {
+            throw new Error('Стоимость оборудования не может быть отрицательной');
+        }
+
+        const existing = findEquipmentByName(name);
+
+        equipment.push({
+            venue_equipment_id: id,
+            equipment_id: existing ? field(existing, 'id', 'ID') : 0,
+            name: name,
+            description: descriptionInput.value.trim(),
+            price: price,
+            notes: notesInput.value.trim(),
+            is_available: true
+        });
+    }
+
+    return equipment;
+}
+
+async function saveVenueForm() {
+    const id = Number(document.getElementById('venue-id').value || 0);
+
+    const venue = venuesByID.get(id);
+    if (id > 0 && (!venue || !canManageVenue(venue))) return;
+    if (id <= 0 && !canCreateVenue) return;
+
+    const name = document.getElementById('venue-name').value.trim();
+    const address = document.getElementById('venue-address').value.trim();
+    const capacity = Number(document.getElementById('venue-capacity').value || 0);
+    const area = Number(document.getElementById('venue-area').value || 0);
+    const notes = document.getElementById('venue-notes').value.trim();
+
+    if (!name) {
+        alert('Введите название площадки');
+        return;
+    }
+
+    if (!address) {
+        alert('Введите адрес площадки');
+        return;
+    }
+
+    if (!(capacity > 0)) {
+        alert('Вместимость должна быть больше 0');
+        return;
+    }
+
+    if (!(area > 0)) {
+        alert('Площадь должна быть больше 0');
+        return;
+    }
+
+    let equipment = [];
+    try {
+        equipment = collectVenueEquipment();
+    } catch (error) {
+        alert(error.message || 'Некорректные данные оборудования');
+        return;
+    }
+
+    const payload = {
+        name: name,
+        address: address,
+        capacity: capacity,
+        area: area,
+        notes: notes
+    };
+
+    try {
+        if (id > 0) {
+            await requestJSON(`/venues/items/${id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            const venue = venuesByID.get(id);
+            const originalEquipment = venue?.equipment || [];
+
+            if (isAdmin) {
+                const submittedExistingIDs = new Set(
+                    equipment
+                        .filter((item) => item.venue_equipment_id > 0)
+                        .map((item) => item.venue_equipment_id)
+                );
+
+                for (const originalItem of originalEquipment) {
+                    const originalID = Number(field(originalItem, 'id', 'ID') || 0);
+                    if (originalID > 0 && !submittedExistingIDs.has(originalID)) {
+                        await requestJSON(`/venue-equipment/${originalID}`, {
+                            method: 'DELETE'
+                        });
+                    }
+                }
+
+                for (const item of equipment) {
+                    if (item.venue_equipment_id > 0) {
+                        await requestJSON(`/venue-equipment/${item.venue_equipment_id}`, {
+                            method: 'PUT',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(item)
+                        });
+                    } else {
+                        await requestJSON(`/venues/items/${id}/equipment`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(item)
+                        });
+                    }
+                }
+            }
+        } else {
+            const createdVenue = await requestJSON('/venues/items', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    ...payload,
+                    equipment: equipment
+                })
+            });
+
+            if (returnTo) {
+                const url = new URL(returnTo, window.location.origin);
+                const createdID = field(createdVenue, 'id', 'ID');
+                if (createdID) {
+                    url.searchParams.set('venue_id', createdID);
+                }
+                window.location.href = url.pathname + url.search;
+                return;
+            }
+        }
+
+        closeVenueCreateModal();
+        await loadEquipmentCatalog();
+        await loadVenues();
+    } catch (error) {
+        alert(error.message || 'Не удалось сохранить площадку');
+    }
+}
+
+function addVenueUsageHistory() {
+    const section = document.getElementById('venue-usage-history-form');
+    if (!section) return;
+
+    document.getElementById('venue-usage-price-id').value = '';
+    document.getElementById('venue-usage-date').value = '';
+    document.getElementById('venue-usage-hours').value = '';
+    document.getElementById('venue-usage-price').value = '';
+    document.getElementById('venue-usage-deposit').value = '';
+    document.getElementById('venue-usage-comment').value = '';
+    document.getElementById('venue-usage-save-button').textContent = 'Сохранить запись';
+    section.style.display = 'block';
+}
+
+function closeVenueUsageHistoryForm() {
+    const section = document.getElementById('venue-usage-history-form');
+    if (section) section.style.display = 'none';
+}
+
+async function loadVenueUsageHistory(venueID) {
+    const tbody = document.getElementById('venue-usage-history-list');
+    if (!tbody) return;
+
+    tbody.innerHTML = `<tr><td colspan="6" class="menu-empty-state">Загрузка истории...</td></tr>`;
+
+    try {
+        const data = await requestJSON(`/venues/items/${venueID}/prices`);
+        const items = data.items || [];
+        venuePriceHistoryByID.clear();
+        items.forEach((item) => {
+            const id = Number(field(item, 'id', 'ID') || 0);
+            if (id > 0) {
+                venuePriceHistoryByID.set(id, item);
+            }
+        });
+
+        if (items.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="6" class="menu-empty-state">История пока не добавлена.</td></tr>`;
+            return;
+        }
+
+        tbody.innerHTML = items.map(renderVenueUsageHistoryRow).join('');
+    } catch (error) {
+        tbody.innerHTML = `<tr><td colspan="6" class="menu-empty-state">${escapeHtml(error.message || 'Не удалось загрузить историю')}</td></tr>`;
+    }
+}
+
+function formatDateOnly(value) {
+    if (!value) return '';
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) {
+        return String(value).slice(0, 10);
+    }
+
+    return new Intl.DateTimeFormat('ru-RU').format(date);
+}
+
+function formatDateTime(value) {
+    if (!value) return '';
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) {
+        return String(value);
+    }
+
+    return new Intl.DateTimeFormat('ru-RU', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+    }).format(date);
+}
+
+function renderVenueUsageHistoryRow(item) {
+    const id = Number(field(item, 'id', 'ID') || 0);
+    const bookingDate = field(item, 'effective_from', 'EffectiveFrom');
+    const rentHours = field(item, 'rent_hours', 'RentHours');
+    const pricePerHour = field(item, 'price_per_hour', 'PricePerHour');
+    const deposit = field(item, 'deposit', 'Deposit');
+    const comment = field(item, 'comment', 'Comment');
+
+    return `
+        <tr>
+            <td>${escapeHtml(formatDateOnly(bookingDate))}</td>
+            <td>${escapeHtml(formatNumber(rentHours))} ч</td>
+            <td>${escapeHtml(formatMoney(pricePerHour))}</td>
+            <td>${escapeHtml(formatMoney(deposit))}</td>
+            <td>${escapeHtml(comment || '')}</td>
+            <td>
+                <button type="button" class="btn btn-secondary btn-small" onclick="editVenueUsageHistory(${id})">Редактировать</button>
+            </td>
+        </tr>
+    `;
+}
+
+function editVenueUsageHistory(id) {
+    const section = document.getElementById('venue-usage-history-form');
+    if (!section) return;
+
+    const item = venuePriceHistoryByID.get(Number(id));
+    if (!item) {
+        alert('Не удалось найти запись истории');
+        return;
+    }
+
+    const effectiveFrom = field(item, 'effective_from', 'EffectiveFrom');
+    const rentHours = field(item, 'rent_hours', 'RentHours');
+    const pricePerHour = field(item, 'price_per_hour', 'PricePerHour');
+    const deposit = field(item, 'deposit', 'Deposit');
+    const comment = field(item, 'comment', 'Comment');
+
+    document.getElementById('venue-usage-price-id').value = Number(field(item, 'id', 'ID') || 0);
+    document.getElementById('venue-usage-date').value = formatInputDate(effectiveFrom);
+    document.getElementById('venue-usage-hours').value = rentHours ?? '';
+    document.getElementById('venue-usage-price').value = pricePerHour ?? '';
+    document.getElementById('venue-usage-deposit').value = deposit ?? '';
+    document.getElementById('venue-usage-comment').value = comment || '';
+    document.getElementById('venue-usage-save-button').textContent = 'Сохранить изменения';
+    section.style.display = 'block';
+}
+
+function formatInputDate(value) {
+    if (!value) return '';
+    const raw = String(value);
+    if (/^\d{4}-\d{2}-\d{2}/.test(raw)) {
+        const [year, month, day] = raw.slice(0, 10).split('-');
+        return `${day}.${month}.${year}`;
+    }
+
+    const date = new Date(raw);
+    if (Number.isNaN(date.getTime())) return '';
+
+    const day = String(date.getDate()).padStart(2, '0');
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const year = date.getFullYear();
+    return `${day}.${month}.${year}`;
+}
+
+function inputDateToISO(value) {
+    const raw = String(value || '').trim();
+    const match = raw.match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
+    if (!match) return '';
+
+    const day = Number(match[1]);
+    const month = Number(match[2]);
+    const year = Number(match[3]);
+    const date = new Date(year, month - 1, day);
+
+    if (
+        date.getFullYear() !== year ||
+        date.getMonth() !== month - 1 ||
+        date.getDate() !== day
+    ) {
+        return '';
+    }
+
+    return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
+async function saveVenueUsageHistory() {
+    const venueID = Number(document.getElementById('venue-id').value || 0);
+    const venue = venuesByID.get(venueID);
+
+    if (!venueID || !venue || !canManageVenue(venue)) {
+        alert('Не удалось определить площадку');
+        return;
+    }
+
+    const priceID = Number(document.getElementById('venue-usage-price-id').value || 0);
+    const payload = {
+        effective_from: inputDateToISO(document.getElementById('venue-usage-date').value),
+        rent_hours: Number(document.getElementById('venue-usage-hours').value || 0),
+        price_per_hour: Number(document.getElementById('venue-usage-price').value || 0),
+        deposit: Number(document.getElementById('venue-usage-deposit').value || 0),
+        comment: document.getElementById('venue-usage-comment').value.trim()
+    };
+
+    if (!payload.effective_from) {
+        alert('Укажите дату в формате ДД.ММ.ГГГГ, например 31.01.2024');
+        return;
+    }
+    if (!(payload.rent_hours > 0)) {
+        alert('Время должно быть больше 0');
+        return;
+    }
+    if (payload.price_per_hour < 0 || payload.deposit < 0) {
+        alert('Стоимость и залог не могут быть отрицательными');
+        return;
+    }
+
+    try {
+        await requestJSON(priceID > 0 ? `/venue-prices/${priceID}` : `/venues/items/${venueID}/prices`, {
+            method: priceID > 0 ? 'PUT' : 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+
+        closeVenueUsageHistoryForm();
+        await loadVenueUsageHistory(venueID);
+    } catch (error) {
+        alert(error.message || 'Не удалось сохранить историю');
+    }
+}
+
+async function openVenuePriceChartModal(venueID) {
+    const venue = venuesByID.get(Number(venueID));
+    const modal = document.getElementById('venue-price-chart-modal');
+    const title = document.getElementById('venue-price-chart-title');
+    const subtitle = document.getElementById('venue-price-chart-subtitle');
+    const empty = document.getElementById('venue-price-chart-empty');
+    const chartWrap = document.getElementById('venue-price-chart-wrap');
+    const chart = document.getElementById('venue-price-chart');
+    const tooltip = document.getElementById('venue-price-chart-tooltip');
+
+    if (!modal || !chart || !chartWrap || !empty || !tooltip) return;
+
+    const venueName = field(venue, 'name', 'Name') || 'Площадка';
+    title.textContent = `История цен: ${venueName}`;
+    subtitle.textContent = 'Стоимость часа по датам использования площадки.';
+    chart.innerHTML = '';
+    tooltip.style.display = 'none';
+    empty.style.display = 'none';
+    chartWrap.style.display = 'block';
+    modal.style.display = 'flex';
+
+    try {
+        const data = await requestJSON(`/venues/items/${venueID}/prices`);
+        const items = normalizeVenuePricePoints(data.items || []);
+
+        if (items.length === 0) {
+            chartWrap.style.display = 'none';
+            empty.style.display = 'block';
+            return;
+        }
+
+        renderVenuePriceChart(items);
+    } catch (error) {
+        chartWrap.style.display = 'none';
+        empty.style.display = 'block';
+        empty.textContent = error.message || 'Не удалось загрузить историю цен.';
+    }
+}
+
+function closeVenuePriceChartModal() {
+    const modal = document.getElementById('venue-price-chart-modal');
+    const tooltip = document.getElementById('venue-price-chart-tooltip');
+    if (tooltip) tooltip.style.display = 'none';
+    if (modal) modal.style.display = 'none';
+}
+
+function normalizeVenuePricePoints(items) {
+    return items
+        .map((item) => {
+            const rawDate = field(item, 'effective_from', 'EffectiveFrom');
+            const date = new Date(rawDate);
+            const price = Number(field(item, 'price_per_hour', 'PricePerHour') || 0);
+
+            return {
+                date,
+                rawDate,
+                price,
+                rentHours: field(item, 'rent_hours', 'RentHours'),
+                deposit: field(item, 'deposit', 'Deposit')
+            };
+        })
+        .filter((item) => !Number.isNaN(item.date.getTime()) && item.price >= 0)
+        .sort((a, b) => a.date.getTime() - b.date.getTime());
+}
+
+function renderVenuePriceChart(items) {
+    const chart = document.getElementById('venue-price-chart');
+    const tooltip = document.getElementById('venue-price-chart-tooltip');
+    if (!chart || !tooltip) return;
+
+    const width = 920;
+    const height = 420;
+    const padding = { top: 30, right: 34, bottom: 70, left: 92 };
+    const plotWidth = width - padding.left - padding.right;
+    const plotHeight = height - padding.top - padding.bottom;
+    const minTime = items[0].date.getTime();
+    const maxTime = items[items.length - 1].date.getTime();
+    const minPrice = Math.min(...items.map((item) => item.price));
+    const maxPrice = Math.max(...items.map((item) => item.price));
+    const priceRange = Math.max(maxPrice - minPrice, 1);
+    const yMin = Math.max(0, minPrice - priceRange * 0.12);
+    const yMax = maxPrice + priceRange * 0.16;
+    const yRange = Math.max(yMax - yMin, 1);
+
+    const xFor = (date) => {
+        if (maxTime === minTime) return padding.left + plotWidth / 2;
+        return padding.left + ((date.getTime() - minTime) / (maxTime - minTime)) * plotWidth;
+    };
+    const yFor = (price) => padding.top + (1 - ((price - yMin) / yRange)) * plotHeight;
+
+    const yTicks = Array.from({ length: 5 }, (_, index) => yMin + (yRange / 4) * index);
+    const xTickIndexes = buildChartTickIndexes(items.length);
+    const points = items.map((item) => ({
+        ...item,
+        x: xFor(item.date),
+        y: yFor(item.price)
+    }));
+    const linePoints = points.map((point) => `${point.x.toFixed(2)},${point.y.toFixed(2)}`).join(' ');
+
+    chart.innerHTML = `
+        <rect x="0" y="0" width="${width}" height="${height}" rx="18" class="venue-chart-bg"></rect>
+        ${yTicks.map((tick) => {
+            const y = yFor(tick);
+            return `
+                <line x1="${padding.left}" y1="${y}" x2="${width - padding.right}" y2="${y}" class="venue-chart-grid"></line>
+                <text x="${padding.left - 14}" y="${y + 5}" text-anchor="end" class="venue-chart-label">${escapeHtml(formatMoney(tick))}</text>
+            `;
+        }).join('')}
+        <line x1="${padding.left}" y1="${padding.top}" x2="${padding.left}" y2="${height - padding.bottom}" class="venue-chart-axis"></line>
+        <line x1="${padding.left}" y1="${height - padding.bottom}" x2="${width - padding.right}" y2="${height - padding.bottom}" class="venue-chart-axis"></line>
+        ${xTickIndexes.map((index) => {
+            const point = points[index];
+            return `
+                <line x1="${point.x}" y1="${height - padding.bottom}" x2="${point.x}" y2="${height - padding.bottom + 7}" class="venue-chart-axis"></line>
+                <text x="${point.x}" y="${height - padding.bottom + 30}" text-anchor="middle" class="venue-chart-label">${escapeHtml(formatDateOnly(point.rawDate))}</text>
+            `;
+        }).join('')}
+        <polyline points="${linePoints}" fill="none" class="venue-chart-line"></polyline>
+        ${points.map((point, index) => `
+            <circle
+                cx="${point.x}"
+                cy="${point.y}"
+                r="7"
+                class="venue-chart-point"
+                tabindex="0"
+                data-index="${index}"
+            ></circle>
+        `).join('')}
+    `;
+
+    chart.querySelectorAll('.venue-chart-point').forEach((node) => {
+        const index = Number(node.getAttribute('data-index'));
+        const point = points[index];
+        const show = () => showVenuePriceTooltip(point);
+        node.addEventListener('mouseenter', show);
+        node.addEventListener('focus', show);
+        node.addEventListener('mouseleave', hideVenuePriceTooltip);
+        node.addEventListener('blur', hideVenuePriceTooltip);
+    });
+}
+
+function buildChartTickIndexes(length) {
+    if (length <= 1) return [0];
+    if (length <= 5) return Array.from({ length }, (_, index) => index);
+
+    const last = length - 1;
+    return [0, Math.round(last * 0.25), Math.round(last * 0.5), Math.round(last * 0.75), last]
+        .filter((value, index, array) => array.indexOf(value) === index);
+}
+
+function showVenuePriceTooltip(point) {
+    const tooltip = document.getElementById('venue-price-chart-tooltip');
+    const chart = document.getElementById('venue-price-chart');
+    const wrap = document.getElementById('venue-price-chart-wrap');
+    if (!tooltip || !chart || !wrap) return;
+
+    tooltip.innerHTML = `
+        <strong>${escapeHtml(formatMoney(point.price))} / час</strong>
+        <span>${escapeHtml(formatDateTime(point.rawDate))}</span>
+    `;
+
+    tooltip.style.display = 'grid';
+
+    const scaleX = chart.clientWidth / 920;
+    const scaleY = chart.clientHeight / 420;
+    const x = point.x * scaleX;
+    const y = point.y * scaleY;
+    const maxLeft = Math.max(12, wrap.clientWidth - tooltip.offsetWidth - 12);
+    const maxTop = Math.max(12, wrap.clientHeight - tooltip.offsetHeight - 12);
+
+    tooltip.style.left = `${Math.min(x + 18, maxLeft)}px`;
+    tooltip.style.top = `${Math.min(Math.max(y - 18, 12), maxTop)}px`;
+}
+
+function hideVenuePriceTooltip() {
+    const tooltip = document.getElementById('venue-price-chart-tooltip');
+    if (tooltip) tooltip.style.display = 'none';
+}
+
+async function deleteVenue(id, name) {
+    if (!isAdmin) return;
+
+    const confirmed = window.confirm(`Удалить площадку "${name}"?`);
+    if (!confirmed) return;
+
+    try {
+        await requestJSON(`/venues/items/${id}`, {
+            method: 'DELETE'
+        });
+
+        await loadVenues();
+    } catch (error) {
+        alert(error.message || 'Не удалось удалить площадку');
+    }
+}
+
+async function deleteVenueEquipment(id, name) {
+    if (!isAdmin) return;
+
+    const confirmed = window.confirm(`Удалить оборудование "${name}" с площадки?`);
+    if (!confirmed) return;
+
+    try {
+        await requestJSON(`/venue-equipment/${id}`, {
+            method: 'DELETE'
+        });
+
+        await loadVenues();
+    } catch (error) {
+        alert(error.message || 'Не удалось удалить оборудование');
+    }
+}
+
+document.addEventListener('keydown', function(event) {
+    if (event.key === 'Escape') {
+        closeVenueCreateModal();
+        toggleEquipmentCatalogModal(false);
+        closeEquipmentEditModal();
+        closeVenuePriceChartModal();
+    }
+});
+
+document.addEventListener('click', function(event) {
+    const modal = document.getElementById('venue-create-modal');
+    const equipmentCatalogModal = document.getElementById('equipment-catalog-modal');
+    const equipmentEditModal = document.getElementById('equipment-edit-modal');
+    const priceChartModal = document.getElementById('venue-price-chart-modal');
+    if (event.target === modal) {
+        closeVenueCreateModal();
+    }
+    if (event.target === equipmentCatalogModal) {
+        toggleEquipmentCatalogModal(false);
+    }
+    if (event.target === equipmentEditModal) {
+        closeEquipmentEditModal();
+    }
+    if (event.target === priceChartModal) {
+        closeVenuePriceChartModal();
+    }
+});
+
+document.addEventListener('DOMContentLoaded', async function() {
+    await loadEquipmentCatalog();
+    await loadVenues();
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('create') === '1' && canCreateVenue) {
+        openVenueCreateModal();
+    }
+});
+</script>
+{{ end }}

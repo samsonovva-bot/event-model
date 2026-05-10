@@ -510,3 +510,484 @@ time="2026-05-03T14:21:03+03:00" level=info msg="handlers registered" func="main
 time="2026-05-03T14:21:03+03:00" level=info msg="start application" func="main.start()" file="app.go, 77"
 time="2026-05-03T14:21:03+03:00" level=info msg="listen tcp" func="main.start()" file="app.go, 95"
 time="2026-05-03T14:21:03+03:00" level=info msg="server is listening :8080" func="main.start()" file="app.go, 97"
+time="2026-05-03T16:01:06+03:00" level=info msg="create router" func="main.main()" file="app.go, 28"
+time="2026-05-03T16:01:06+03:00" level=info msg="read application config" func="myapp/internal/config.GetConfig.func1()" file="config.go, 44"
+time="2026-05-03T16:01:06+03:00" level=info msg="handlers registered" func="main.main()" file="app.go, 91"
+time="2026-05-03T16:01:06+03:00" level=info msg="start application" func="main.start()" file="app.go, 98"
+time="2026-05-03T16:01:06+03:00" level=info msg="listen tcp" func="main.start()" file="app.go, 116"
+time="2026-05-03T16:01:06+03:00" level=info msg="server is listening :8080" func="main.start()" file="app.go, 118"
+time="2026-05-03T16:02:18+03:00" level=info msg="service create venue" func="myapp/internal/events/venue.(*Service).CreateVenue()" file="service.go, 57" domain=events layer=service module=venue venue_name="русь"
+time="2026-05-03T16:02:18+03:00" level=info msg="service create equipment" func="myapp/internal/events/equipment.(*Service).CreateEquipment()" file="service.go, 48" domain=events equipment_name="кальян" layer=service module=equipment
+time="2026-05-03T16:02:18+03:00" level=info msg="service create venue equipment" func="myapp/internal/events/equipment.(*Service).CreateVenueEquipment()" file="service.go, 106" domain=events layer=service module=equipment venue_id=1
+time="2026-05-03T16:02:18+03:00" level=info msg="service create venue equipment price" func="myapp/internal/events/equipment.(*Service).CreateVenueEquipmentPrice()" file="service.go, 170" domain=events layer=service module=equipment venue_equipment_id=1
+time="2026-05-03T16:04:01+03:00" level=info msg="service create venue" func="myapp/internal/events/venue.(*Service).CreateVenue()" file="service.go, 57" domain=events layer=service module=venue venue_name="киев"
+time="2026-05-03T16:04:01+03:00" level=info msg="service create equipment" func="myapp/internal/events/equipment.(*Service).CreateEquipment()" file="service.go, 48" domain=events equipment_name="хохол" layer=service module=equipment
+time="2026-05-03T16:04:01+03:00" level=info msg="service create venue equipment" func="myapp/internal/events/equipment.(*Service).CreateVenueEquipment()" file="service.go, 106" domain=events layer=service module=equipment venue_id=2
+time="2026-05-03T16:04:01+03:00" level=info msg="service create venue equipment price" func="myapp/internal/events/equipment.(*Service).CreateVenueEquipmentPrice()" file="service.go, 170" domain=events layer=service module=equipment venue_equipment_id=2
+time="2026-05-03T16:04:01+03:00" level=info msg="service create equipment" func="myapp/internal/events/equipment.(*Service).CreateEquipment()" file="service.go, 48" domain=events equipment_name="орешник" layer=service module=equipment
+time="2026-05-03T16:04:01+03:00" level=info msg="service create venue equipment" func="myapp/internal/events/equipment.(*Service).CreateVenueEquipment()" file="service.go, 106" domain=events layer=service module=equipment venue_id=2
+time="2026-05-03T16:04:01+03:00" level=info msg="service create venue equipment price" func="myapp/internal/events/equipment.(*Service).CreateVenueEquipmentPrice()" file="service.go, 170" domain=events layer=service module=equipment venue_equipment_id=3
+time="2026-05-03T16:10:46+03:00" level=info msg="create router" func="main.main()" file="app.go, 28"
+time="2026-05-03T16:10:46+03:00" level=info msg="read application config" func="myapp/internal/config.GetConfig.func1()" file="config.go, 44"
+time="2026-05-03T16:10:46+03:00" level=info msg="handlers registered" func="main.main()" file="app.go, 91"
+time="2026-05-03T16:10:46+03:00" level=info msg="start application" func="main.start()" file="app.go, 98"
+time="2026-05-03T16:10:46+03:00" level=info msg="listen tcp" func="main.start()" file="app.go, 116"
+time="2026-05-03T16:10:46+03:00" level=info msg="server is listening :8080" func="main.start()" file="app.go, 118"
+time="2026-05-03T19:51:00+03:00" level=info msg="create router" func="main.main()" file="app.go, 28"
+time="2026-05-03T19:51:00+03:00" level=info msg="read application config" func="myapp/internal/config.GetConfig.func1()" file="config.go, 44"
+time="2026-05-03T19:51:00+03:00" level=info msg="handlers registered" func="main.main()" file="app.go, 91"
+time="2026-05-03T19:51:00+03:00" level=info msg="start application" func="main.start()" file="app.go, 98"
+time="2026-05-03T19:51:00+03:00" level=info msg="listen tcp" func="main.start()" file="app.go, 116"
+time="2026-05-03T19:51:00+03:00" level=info msg="server is listening :8080" func="main.start()" file="app.go, 118"
+time="2026-05-03T19:51:45+03:00" level=info msg="service update venue" func="myapp/internal/events/venue.(*Service).UpdateVenue()" file="service.go, 98" domain=events layer=service module=venue venue_id=2
+time="2026-05-03T19:51:45+03:00" level=info msg="service update venue equipment" func="myapp/internal/events/equipment.(*Service).UpdateVenueEquipment()" file="service.go, 138" domain=events layer=service module=equipment venue_equipment_id=2
+time="2026-05-03T19:51:45+03:00" level=info msg="service change venue equipment price" func="myapp/internal/events/equipment.(*Service).ChangeVenueEquipmentPrice()" file="service.go, 209" domain=events layer=service module=equipment venue_equipment_id=2
+time="2026-05-03T19:51:45+03:00" level=info msg="service update venue equipment" func="myapp/internal/events/equipment.(*Service).UpdateVenueEquipment()" file="service.go, 138" domain=events layer=service module=equipment venue_equipment_id=3
+time="2026-05-03T19:51:45+03:00" level=info msg="service change venue equipment price" func="myapp/internal/events/equipment.(*Service).ChangeVenueEquipmentPrice()" file="service.go, 209" domain=events layer=service module=equipment venue_equipment_id=3
+time="2026-05-03T19:53:38+03:00" level=info msg="service delete venue" func="myapp/internal/events/venue.(*Service).DeleteVenue()" file="service.go, 107" domain=events layer=service module=venue venue_id=1
+time="2026-05-05T17:09:50+03:00" level=info msg="create router" func="main.main()" file="app.go, 29"
+time="2026-05-05T17:09:50+03:00" level=info msg="read application config" func="myapp/internal/config.GetConfig.func1()" file="config.go, 44"
+time="2026-05-05T17:09:50+03:00" level=info msg="handlers registered" func="main.main()" file="app.go, 95"
+time="2026-05-05T17:09:50+03:00" level=info msg="start application" func="main.start()" file="app.go, 102"
+time="2026-05-05T17:09:50+03:00" level=info msg="listen tcp" func="main.start()" file="app.go, 120"
+time="2026-05-05T17:09:50+03:00" level=info msg="server is listening :8080" func="main.start()" file="app.go, 122"
+time="2026-05-05T17:19:09+03:00" level=info msg="create router" func="main.main()" file="app.go, 29"
+time="2026-05-05T17:19:09+03:00" level=info msg="read application config" func="myapp/internal/config.GetConfig.func1()" file="config.go, 44"
+time="2026-05-05T17:19:09+03:00" level=info msg="handlers registered" func="main.main()" file="app.go, 95"
+time="2026-05-05T17:19:09+03:00" level=info msg="start application" func="main.start()" file="app.go, 102"
+time="2026-05-05T17:19:09+03:00" level=info msg="listen tcp" func="main.start()" file="app.go, 120"
+time="2026-05-05T17:19:09+03:00" level=info msg="server is listening :8080" func="main.start()" file="app.go, 122"
+time="2026-05-05T17:19:51+03:00" level=warning msg="failed to load current user from auth cookie" func="myapp/internal/web/handlers.(*handler).ShowVenues()" file="venues.go, 13" domain=web error="http: named cookie not present" layer=handler
+time="2026-05-05T20:33:54+03:00" level=info msg="create router" func="main.main()" file="app.go, 29"
+time="2026-05-05T20:33:54+03:00" level=info msg="read application config" func="myapp/internal/config.GetConfig.func1()" file="config.go, 44"
+time="2026-05-05T20:33:54+03:00" level=info msg="handlers registered" func="main.main()" file="app.go, 95"
+time="2026-05-05T20:33:54+03:00" level=info msg="start application" func="main.start()" file="app.go, 102"
+time="2026-05-05T20:33:54+03:00" level=info msg="listen tcp" func="main.start()" file="app.go, 120"
+time="2026-05-05T20:33:54+03:00" level=info msg="server is listening :8080" func="main.start()" file="app.go, 122"
+time="2026-05-05T20:34:03+03:00" level=info msg="verification code sent" func="myapp/internal/web/handlers.(*handler).StartLogin()" file="handler.go, 861" debug_otp_code=615629 domain=web email=samsonov_va@icloud.com flow=login layer=handler
+time="2026-05-05T20:34:08+03:00" level=info msg="verification code sent" func="myapp/internal/web/handlers.(*handler).StartLogin()" file="handler.go, 861" debug_otp_code=283336 domain=web email=samsonov_va@icloud.com flow=login layer=handler
+time="2026-05-05T20:34:11+03:00" level=info msg="verification code sent" func="myapp/internal/web/handlers.(*handler).StartLogin()" file="handler.go, 861" debug_otp_code=293926 domain=web email=samsonov_va@icloud.com flow=login layer=handler
+time="2026-05-05T20:34:19+03:00" level=info msg="verification code sent" func="myapp/internal/web/handlers.(*handler).ConfirmLogin()" file="handler.go, 952" domain=web email=samsonov_va@icloud.com flow=login layer=handler
+time="2026-05-05T20:35:33+03:00" level=info msg="service create event" func="myapp/internal/events/event.(*Service).CreateEvent()" file="service.go, 44" domain=events event_name="ответка" layer=service module=event
+time="2026-05-05T20:35:33+03:00" level=info msg="service create event venue" func="myapp/internal/events/venue.(*Service).CreateEventVenue()" file="service.go, 211" domain=events event_id=1 layer=service module=venue
+time="2026-05-05T20:35:33+03:00" level=info msg="service create event menu item" func="myapp/internal/events/event.(*Service).CreateEventMenuItem()" file="service.go, 108" domain=events event_id=1 layer=service module=event
+time="2026-05-05T20:36:15+03:00" level=info msg="service create event" func="myapp/internal/events/event.(*Service).CreateEvent()" file="service.go, 44" domain=events event_name="месть" layer=service module=event
+time="2026-05-05T20:36:15+03:00" level=info msg="service create event venue" func="myapp/internal/events/venue.(*Service).CreateEventVenue()" file="service.go, 211" domain=events event_id=2 layer=service module=venue
+time="2026-05-05T20:36:15+03:00" level=info msg="service create event menu item" func="myapp/internal/events/event.(*Service).CreateEventMenuItem()" file="service.go, 108" domain=events event_id=2 layer=service module=event
+time="2026-05-05T20:37:20+03:00" level=info msg="service create venue" func="myapp/internal/events/venue.(*Service).CreateVenue()" file="service.go, 57" domain=events layer=service module=venue venue_name="дорадормяв"
+time="2026-05-05T20:44:35+03:00" level=info msg="create router" func="main.main()" file="app.go, 29"
+time="2026-05-05T20:44:35+03:00" level=info msg="read application config" func="myapp/internal/config.GetConfig.func1()" file="config.go, 44"
+time="2026-05-05T20:44:35+03:00" level=info msg="handlers registered" func="main.main()" file="app.go, 95"
+time="2026-05-05T20:44:35+03:00" level=info msg="start application" func="main.start()" file="app.go, 102"
+time="2026-05-05T20:44:35+03:00" level=info msg="listen tcp" func="main.start()" file="app.go, 120"
+time="2026-05-05T20:44:35+03:00" level=info msg="server is listening :8080" func="main.start()" file="app.go, 122"
+time="2026-05-05T20:45:08+03:00" level=info msg="service create venue" func="myapp/internal/events/venue.(*Service).CreateVenue()" file="service.go, 57" domain=events layer=service module=venue venue_name=dsdfgh
+time="2026-05-05T20:46:03+03:00" level=info msg="service create event" func="myapp/internal/events/event.(*Service).CreateEvent()" file="service.go, 44" domain=events event_name=dfghj layer=service module=event
+time="2026-05-05T20:46:03+03:00" level=info msg="service create event venue" func="myapp/internal/events/venue.(*Service).CreateEventVenue()" file="service.go, 211" domain=events event_id=3 layer=service module=venue
+time="2026-05-05T20:46:03+03:00" level=info msg="service create event menu item" func="myapp/internal/events/event.(*Service).CreateEventMenuItem()" file="service.go, 108" domain=events event_id=3 layer=service module=event
+time="2026-05-05T20:46:28+03:00" level=info msg="create router" func="main.main()" file="app.go, 29"
+time="2026-05-05T20:46:28+03:00" level=info msg="read application config" func="myapp/internal/config.GetConfig.func1()" file="config.go, 44"
+time="2026-05-05T20:46:28+03:00" level=info msg="handlers registered" func="main.main()" file="app.go, 95"
+time="2026-05-05T20:46:28+03:00" level=info msg="start application" func="main.start()" file="app.go, 102"
+time="2026-05-05T20:46:28+03:00" level=info msg="listen tcp" func="main.start()" file="app.go, 120"
+time="2026-05-05T20:46:28+03:00" level=info msg="server is listening :8080" func="main.start()" file="app.go, 122"
+time="2026-05-05T20:59:21+03:00" level=error msg="render template failed" func="myapp/internal/web/handlers.(*handler).render()" file="handler.go, 1118" domain=web error="template: profile.gohtml:31:22: executing \"content\" at <.Events>: can't evaluate field Events in type handlers.TemplateData" layer=handler
+time="2026-05-05T21:01:36+03:00" level=info msg="create router" func="main.main()" file="app.go, 29"
+time="2026-05-05T21:01:36+03:00" level=info msg="read application config" func="myapp/internal/config.GetConfig.func1()" file="config.go, 44"
+time="2026-05-05T21:01:36+03:00" level=info msg="handlers registered" func="main.main()" file="app.go, 95"
+time="2026-05-05T21:01:36+03:00" level=info msg="start application" func="main.start()" file="app.go, 102"
+time="2026-05-05T21:01:36+03:00" level=info msg="listen tcp" func="main.start()" file="app.go, 120"
+time="2026-05-05T21:01:36+03:00" level=info msg="server is listening :8080" func="main.start()" file="app.go, 122"
+time="2026-05-05T21:02:16+03:00" level=info msg="service delete event" func="myapp/internal/events/event.(*Service).DeleteEvent()" file="service.go, 99" domain=events event_id=3 layer=service module=event
+time="2026-05-05T21:03:22+03:00" level=info msg="service update event" func="myapp/internal/events/event.(*Service).UpdateEvent()" file="service.go, 90" domain=events event_id=1 layer=service module=event
+time="2026-05-05T21:03:22+03:00" level=info msg="service update event venue" func="myapp/internal/events/venue.(*Service).UpdateEventVenue()" file="service.go, 251" domain=events event_venue_id=1 layer=service module=venue
+time="2026-05-05T21:03:22+03:00" level=info msg="service create event menu item" func="myapp/internal/events/event.(*Service).CreateEventMenuItem()" file="service.go, 108" domain=events event_id=1 layer=service module=event
+time="2026-05-05T21:03:22+03:00" level=info msg="service create event menu item" func="myapp/internal/events/event.(*Service).CreateEventMenuItem()" file="service.go, 108" domain=events event_id=1 layer=service module=event
+time="2026-05-05T21:03:22+03:00" level=info msg="service create event menu item" func="myapp/internal/events/event.(*Service).CreateEventMenuItem()" file="service.go, 108" domain=events event_id=1 layer=service module=event
+time="2026-05-05T21:03:22+03:00" level=info msg="service create event menu item" func="myapp/internal/events/event.(*Service).CreateEventMenuItem()" file="service.go, 108" domain=events event_id=1 layer=service module=event
+time="2026-05-06T00:00:35+03:00" level=info msg="create router" func="main.main()" file="app.go, 29"
+time="2026-05-06T00:00:35+03:00" level=info msg="read application config" func="myapp/internal/config.GetConfig.func1()" file="config.go, 44"
+time="2026-05-06T00:00:35+03:00" level=info msg="handlers registered" func="main.main()" file="app.go, 95"
+time="2026-05-06T00:00:35+03:00" level=info msg="start application" func="main.start()" file="app.go, 102"
+time="2026-05-06T00:00:35+03:00" level=info msg="listen tcp" func="main.start()" file="app.go, 120"
+time="2026-05-06T00:00:35+03:00" level=info msg="server is listening :8080" func="main.start()" file="app.go, 122"
+time="2026-05-06T00:01:32+03:00" level=info msg="service create venue price" func="myapp/internal/events/venue.(*Service).CreateVenuePrice()" file="service.go, 136" domain=events layer=service module=venue venue_id=4
+time="2026-05-06T00:01:34+03:00" level=info msg="service update venue" func="myapp/internal/events/venue.(*Service).UpdateVenue()" file="service.go, 98" domain=events layer=service module=venue venue_id=4
+time="2026-05-06T00:01:59+03:00" level=info msg="service delete event" func="myapp/internal/events/event.(*Service).DeleteEvent()" file="service.go, 99" domain=events event_id=1 layer=service module=event
+time="2026-05-06T00:02:02+03:00" level=info msg="service delete event" func="myapp/internal/events/event.(*Service).DeleteEvent()" file="service.go, 99" domain=events event_id=2 layer=service module=event
+time="2026-05-06T00:02:15+03:00" level=info msg="service delete venue" func="myapp/internal/events/venue.(*Service).DeleteVenue()" file="service.go, 107" domain=events layer=service module=venue venue_id=4
+time="2026-05-06T00:02:17+03:00" level=info msg="service delete venue" func="myapp/internal/events/venue.(*Service).DeleteVenue()" file="service.go, 107" domain=events layer=service module=venue venue_id=3
+time="2026-05-06T00:02:19+03:00" level=info msg="service delete venue" func="myapp/internal/events/venue.(*Service).DeleteVenue()" file="service.go, 107" domain=events layer=service module=venue venue_id=2
+time="2026-05-06T00:02:25+03:00" level=info msg="service delete menu item" func="myapp/internal/events/menu.(*Service).DeleteMenuItem()" file="service.go, 433" domain=events layer=service menu_item_id=18 module=menu
+time="2026-05-06T00:02:26+03:00" level=info msg="service delete menu item" func="myapp/internal/events/menu.(*Service).DeleteMenuItem()" file="service.go, 433" domain=events layer=service menu_item_id=17 module=menu
+time="2026-05-06T00:02:28+03:00" level=info msg="service delete menu item" func="myapp/internal/events/menu.(*Service).DeleteMenuItem()" file="service.go, 433" domain=events layer=service menu_item_id=16 module=menu
+time="2026-05-06T00:02:31+03:00" level=info msg="service delete menu item" func="myapp/internal/events/menu.(*Service).DeleteMenuItem()" file="service.go, 433" domain=events layer=service menu_item_id=15 module=menu
+time="2026-05-06T00:02:33+03:00" level=info msg="service delete menu item" func="myapp/internal/events/menu.(*Service).DeleteMenuItem()" file="service.go, 433" domain=events layer=service menu_item_id=14 module=menu
+time="2026-05-06T00:02:41+03:00" level=info msg="service delete ingredient" func="myapp/internal/events/menu.(*Service).DeleteIngredient()" file="service.go, 305" domain=events ingredient_id=21 layer=service module=menu
+time="2026-05-06T00:20:19+03:00" level=info msg="create router" func="main.main()" file="app.go, 29"
+time="2026-05-06T00:20:19+03:00" level=info msg="read application config" func="myapp/internal/config.GetConfig.func1()" file="config.go, 44"
+time="2026-05-06T00:20:19+03:00" level=info msg="handlers registered" func="main.main()" file="app.go, 95"
+time="2026-05-06T00:20:19+03:00" level=info msg="start application" func="main.start()" file="app.go, 102"
+time="2026-05-06T00:20:19+03:00" level=info msg="listen tcp" func="main.start()" file="app.go, 120"
+time="2026-05-06T00:20:19+03:00" level=info msg="server is listening :8080" func="main.start()" file="app.go, 122"
+time="2026-05-06T00:26:17+03:00" level=info msg="service batch create menu items" func="myapp/internal/events/menu.(*Service).BatchCreateMenuItems()" file="service.go, 785" count=9 domain=events layer=service module=menu
+time="2026-05-06T00:28:50+03:00" level=info msg="service batch create menu items" func="myapp/internal/events/menu.(*Service).BatchCreateMenuItems()" file="service.go, 785" count=6 domain=events layer=service module=menu
+time="2026-05-06T00:36:00+03:00" level=info msg="create router" func="main.main()" file="app.go, 29"
+time="2026-05-06T00:36:00+03:00" level=info msg="read application config" func="myapp/internal/config.GetConfig.func1()" file="config.go, 44"
+time="2026-05-06T00:36:00+03:00" level=info msg="handlers registered" func="main.main()" file="app.go, 95"
+time="2026-05-06T00:36:00+03:00" level=info msg="start application" func="main.start()" file="app.go, 102"
+time="2026-05-06T00:36:00+03:00" level=info msg="listen tcp" func="main.start()" file="app.go, 120"
+time="2026-05-06T00:36:00+03:00" level=info msg="server is listening :8080" func="main.start()" file="app.go, 122"
+time="2026-05-06T00:42:17+03:00" level=info msg="create router" func="main.main()" file="app.go, 29"
+time="2026-05-06T00:42:17+03:00" level=info msg="read application config" func="myapp/internal/config.GetConfig.func1()" file="config.go, 44"
+time="2026-05-06T00:42:17+03:00" level=info msg="handlers registered" func="main.main()" file="app.go, 95"
+time="2026-05-06T00:42:17+03:00" level=info msg="start application" func="main.start()" file="app.go, 102"
+time="2026-05-06T00:42:17+03:00" level=info msg="listen tcp" func="main.start()" file="app.go, 120"
+time="2026-05-06T00:42:17+03:00" level=info msg="server is listening :8080" func="main.start()" file="app.go, 122"
+time="2026-05-06T00:44:59+03:00" level=info msg="service get or create menu category" func="myapp/internal/events/menu.(*Service).GetOrCreateMenuCategory()" file="service.go, 162" domain=events layer=service menu_category_name="Закуски" module=menu
+time="2026-05-06T00:44:59+03:00" level=info msg="service batch create menu items" func="myapp/internal/events/menu.(*Service).BatchCreateMenuItems()" file="service.go, 785" count=6 domain=events layer=service module=menu
+time="2026-05-06T00:57:06+03:00" level=info msg="service create venue" func="myapp/internal/events/venue.(*Service).CreateVenue()" file="service.go, 57" domain=events layer=service module=venue venue_name="Лофт Блекбери"
+time="2026-05-06T00:57:06+03:00" level=info msg="service create equipment" func="myapp/internal/events/equipment.(*Service).CreateEquipment()" file="service.go, 48" domain=events equipment_name="Бирпонг" layer=service module=equipment
+time="2026-05-06T00:57:06+03:00" level=info msg="service create venue equipment" func="myapp/internal/events/equipment.(*Service).CreateVenueEquipment()" file="service.go, 106" domain=events layer=service module=equipment venue_id=5
+time="2026-05-06T00:57:06+03:00" level=info msg="service create venue equipment price" func="myapp/internal/events/equipment.(*Service).CreateVenueEquipmentPrice()" file="service.go, 170" domain=events layer=service module=equipment venue_equipment_id=4
+time="2026-05-06T00:57:06+03:00" level=info msg="service create equipment" func="myapp/internal/events/equipment.(*Service).CreateEquipment()" file="service.go, 48" domain=events equipment_name="Кальяны" layer=service module=equipment
+time="2026-05-06T00:57:06+03:00" level=info msg="service create venue equipment" func="myapp/internal/events/equipment.(*Service).CreateVenueEquipment()" file="service.go, 106" domain=events layer=service module=equipment venue_id=5
+time="2026-05-06T00:57:06+03:00" level=info msg="service create venue equipment price" func="myapp/internal/events/equipment.(*Service).CreateVenueEquipmentPrice()" file="service.go, 170" domain=events layer=service module=equipment venue_equipment_id=5
+time="2026-05-06T00:57:06+03:00" level=info msg="service create equipment" func="myapp/internal/events/equipment.(*Service).CreateEquipment()" file="service.go, 48" domain=events equipment_name="Микрофоны" layer=service module=equipment
+time="2026-05-06T00:57:06+03:00" level=info msg="service create venue equipment" func="myapp/internal/events/equipment.(*Service).CreateVenueEquipment()" file="service.go, 106" domain=events layer=service module=equipment venue_id=5
+time="2026-05-06T00:57:06+03:00" level=info msg="service create venue equipment price" func="myapp/internal/events/equipment.(*Service).CreateVenueEquipmentPrice()" file="service.go, 170" domain=events layer=service module=equipment venue_equipment_id=6
+time="2026-05-06T01:06:20+03:00" level=info msg="create router" func="main.main()" file="app.go, 29"
+time="2026-05-06T01:06:20+03:00" level=info msg="read application config" func="myapp/internal/config.GetConfig.func1()" file="config.go, 44"
+time="2026-05-06T01:06:20+03:00" level=info msg="handlers registered" func="main.main()" file="app.go, 95"
+time="2026-05-06T01:06:20+03:00" level=info msg="start application" func="main.start()" file="app.go, 102"
+time="2026-05-06T01:06:20+03:00" level=info msg="listen tcp" func="main.start()" file="app.go, 120"
+time="2026-05-06T01:06:20+03:00" level=info msg="server is listening :8080" func="main.start()" file="app.go, 122"
+time="2026-05-06T01:06:31+03:00" level=info msg="service delete equipment" func="myapp/internal/events/equipment.(*Service).DeleteEquipment()" file="service.go, 89" domain=events equipment_id=1 layer=service module=equipment
+time="2026-05-06T01:06:34+03:00" level=info msg="service delete equipment" func="myapp/internal/events/equipment.(*Service).DeleteEquipment()" file="service.go, 89" domain=events equipment_id=2 layer=service module=equipment
+time="2026-05-06T01:06:36+03:00" level=info msg="service delete equipment" func="myapp/internal/events/equipment.(*Service).DeleteEquipment()" file="service.go, 89" domain=events equipment_id=3 layer=service module=equipment
+time="2026-05-06T01:10:09+03:00" level=info msg="service create venue price" func="myapp/internal/events/venue.(*Service).CreateVenuePrice()" file="service.go, 136" domain=events layer=service module=venue venue_id=5
+time="2026-05-06T01:11:03+03:00" level=info msg="service create venue price" func="myapp/internal/events/venue.(*Service).CreateVenuePrice()" file="service.go, 136" domain=events layer=service module=venue venue_id=5
+time="2026-05-06T01:13:20+03:00" level=info msg="service create venue price" func="myapp/internal/events/venue.(*Service).CreateVenuePrice()" file="service.go, 136" domain=events layer=service module=venue venue_id=5
+time="2026-05-06T01:13:41+03:00" level=info msg="service update venue" func="myapp/internal/events/venue.(*Service).UpdateVenue()" file="service.go, 98" domain=events layer=service module=venue venue_id=5
+time="2026-05-06T01:13:41+03:00" level=info msg="service update venue equipment" func="myapp/internal/events/equipment.(*Service).UpdateVenueEquipment()" file="service.go, 138" domain=events layer=service module=equipment venue_equipment_id=4
+time="2026-05-06T01:13:41+03:00" level=info msg="service change venue equipment price" func="myapp/internal/events/equipment.(*Service).ChangeVenueEquipmentPrice()" file="service.go, 209" domain=events layer=service module=equipment venue_equipment_id=4
+time="2026-05-06T01:13:41+03:00" level=info msg="service update venue equipment" func="myapp/internal/events/equipment.(*Service).UpdateVenueEquipment()" file="service.go, 138" domain=events layer=service module=equipment venue_equipment_id=5
+time="2026-05-06T01:13:41+03:00" level=info msg="service change venue equipment price" func="myapp/internal/events/equipment.(*Service).ChangeVenueEquipmentPrice()" file="service.go, 209" domain=events layer=service module=equipment venue_equipment_id=5
+time="2026-05-06T01:13:41+03:00" level=info msg="service update venue equipment" func="myapp/internal/events/equipment.(*Service).UpdateVenueEquipment()" file="service.go, 138" domain=events layer=service module=equipment venue_equipment_id=6
+time="2026-05-06T01:13:41+03:00" level=info msg="service change venue equipment price" func="myapp/internal/events/equipment.(*Service).ChangeVenueEquipmentPrice()" file="service.go, 209" domain=events layer=service module=equipment venue_equipment_id=6
+time="2026-05-06T01:22:47+03:00" level=info msg="create router" func="main.main()" file="app.go, 29"
+time="2026-05-06T01:22:47+03:00" level=info msg="read application config" func="myapp/internal/config.GetConfig.func1()" file="config.go, 44"
+time="2026-05-06T01:22:47+03:00" level=info msg="handlers registered" func="main.main()" file="app.go, 95"
+time="2026-05-06T01:22:47+03:00" level=info msg="start application" func="main.start()" file="app.go, 102"
+time="2026-05-06T01:22:47+03:00" level=info msg="listen tcp" func="main.start()" file="app.go, 120"
+time="2026-05-06T01:22:47+03:00" level=info msg="server is listening :8080" func="main.start()" file="app.go, 122"
+time="2026-05-06T01:23:31+03:00" level=info msg="service update venue price" func="myapp/internal/events/venue.(*Service).UpdateVenuePrice()" file="service.go, 190" domain=events layer=service module=venue venue_price_id=4
+time="2026-05-06T01:23:42+03:00" level=info msg="service update venue" func="myapp/internal/events/venue.(*Service).UpdateVenue()" file="service.go, 98" domain=events layer=service module=venue venue_id=5
+time="2026-05-06T01:23:42+03:00" level=info msg="service update venue equipment" func="myapp/internal/events/equipment.(*Service).UpdateVenueEquipment()" file="service.go, 138" domain=events layer=service module=equipment venue_equipment_id=4
+time="2026-05-06T01:23:42+03:00" level=info msg="service change venue equipment price" func="myapp/internal/events/equipment.(*Service).ChangeVenueEquipmentPrice()" file="service.go, 209" domain=events layer=service module=equipment venue_equipment_id=4
+time="2026-05-06T01:23:42+03:00" level=info msg="service update venue equipment" func="myapp/internal/events/equipment.(*Service).UpdateVenueEquipment()" file="service.go, 138" domain=events layer=service module=equipment venue_equipment_id=5
+time="2026-05-06T01:23:42+03:00" level=info msg="service change venue equipment price" func="myapp/internal/events/equipment.(*Service).ChangeVenueEquipmentPrice()" file="service.go, 209" domain=events layer=service module=equipment venue_equipment_id=5
+time="2026-05-06T01:23:42+03:00" level=info msg="service update venue equipment" func="myapp/internal/events/equipment.(*Service).UpdateVenueEquipment()" file="service.go, 138" domain=events layer=service module=equipment venue_equipment_id=6
+time="2026-05-06T01:23:42+03:00" level=info msg="service change venue equipment price" func="myapp/internal/events/equipment.(*Service).ChangeVenueEquipmentPrice()" file="service.go, 209" domain=events layer=service module=equipment venue_equipment_id=6
+time="2026-05-06T01:31:38+03:00" level=info msg="create router" func="main.main()" file="app.go, 29"
+time="2026-05-06T01:31:38+03:00" level=info msg="read application config" func="myapp/internal/config.GetConfig.func1()" file="config.go, 44"
+time="2026-05-06T01:31:38+03:00" level=info msg="handlers registered" func="main.main()" file="app.go, 95"
+time="2026-05-06T01:31:38+03:00" level=info msg="start application" func="main.start()" file="app.go, 102"
+time="2026-05-06T01:31:38+03:00" level=info msg="listen tcp" func="main.start()" file="app.go, 120"
+time="2026-05-06T01:31:38+03:00" level=info msg="server is listening :8080" func="main.start()" file="app.go, 122"
+time="2026-05-06T07:57:20+03:00" level=info msg="service get or create menu category" func="myapp/internal/events/menu.(*Service).GetOrCreateMenuCategory()" file="service.go, 162" domain=events layer=service menu_category_name="Соки" module=menu
+time="2026-05-06T07:57:20+03:00" level=info msg="service update menu item" func="myapp/internal/events/menu.(*Service).UpdateMenuItem()" file="service.go, 424" domain=events layer=service menu_item_id=33 module=menu
+time="2026-05-06T07:57:30+03:00" level=info msg="service update menu item" func="myapp/internal/events/menu.(*Service).UpdateMenuItem()" file="service.go, 424" domain=events layer=service menu_item_id=32 module=menu
+time="2026-05-06T07:57:42+03:00" level=info msg="service update menu item" func="myapp/internal/events/menu.(*Service).UpdateMenuItem()" file="service.go, 424" domain=events layer=service menu_item_id=31 module=menu
+time="2026-05-06T07:57:51+03:00" level=info msg="service update menu item" func="myapp/internal/events/menu.(*Service).UpdateMenuItem()" file="service.go, 424" domain=events layer=service menu_item_id=30 module=menu
+time="2026-05-06T07:57:59+03:00" level=info msg="service update menu item" func="myapp/internal/events/menu.(*Service).UpdateMenuItem()" file="service.go, 424" domain=events layer=service menu_item_id=29 module=menu
+time="2026-05-06T07:58:14+03:00" level=info msg="service update menu item" func="myapp/internal/events/menu.(*Service).UpdateMenuItem()" file="service.go, 424" domain=events layer=service menu_item_id=28 module=menu
+time="2026-05-06T10:16:10+03:00" level=info msg="create router" func="main.main()" file="app.go, 29"
+time="2026-05-06T10:16:10+03:00" level=info msg="read application config" func="myapp/internal/config.GetConfig.func1()" file="config.go, 44"
+time="2026-05-06T10:16:10+03:00" level=info msg="handlers registered" func="main.main()" file="app.go, 95"
+time="2026-05-06T10:16:10+03:00" level=info msg="start application" func="main.start()" file="app.go, 102"
+time="2026-05-06T10:16:10+03:00" level=info msg="listen tcp" func="main.start()" file="app.go, 120"
+time="2026-05-06T10:16:10+03:00" level=info msg="server is listening :8080" func="main.start()" file="app.go, 122"
+time="2026-05-06T10:16:25+03:00" level=error msg="send login otp failed" func="myapp/internal/web/handlers.(*handler).StartLogin()" file="handler.go, 857" domain=web error=EOF layer=handler
+time="2026-05-06T10:20:30+03:00" level=info msg="create router" func="main.main()" file="app.go, 29"
+time="2026-05-06T10:20:30+03:00" level=info msg="read application config" func="myapp/internal/config.GetConfig.func1()" file="config.go, 44"
+time="2026-05-06T10:20:30+03:00" level=info msg="handlers registered" func="main.main()" file="app.go, 95"
+time="2026-05-06T10:20:30+03:00" level=info msg="start application" func="main.start()" file="app.go, 102"
+time="2026-05-06T10:20:30+03:00" level=info msg="listen tcp" func="main.start()" file="app.go, 120"
+time="2026-05-06T10:20:30+03:00" level=info msg="server is listening :8080" func="main.start()" file="app.go, 122"
+time="2026-05-06T10:20:39+03:00" level=warning msg="smtp send failed in debug mode; using on-page otp code" func="myapp/internal/web/handlers.(*handler).sendVerificationCode()" file="handler.go, 1276" domain=web error="smtp implicit tls connect: EOF" layer=handler
+time="2026-05-06T10:20:39+03:00" level=info msg="verification code sent" func="myapp/internal/web/handlers.(*handler).StartLogin()" file="handler.go, 885" debug_otp_code=716561 domain=web email=samsonov_va@icloud.com flow=login layer=handler
+time="2026-05-06T10:21:15+03:00" level=info msg="verification code sent" func="myapp/internal/web/handlers.(*handler).ConfirmLogin()" file="handler.go, 976" domain=web email=samsonov_va@icloud.com flow=login layer=handler
+time="2026-05-06T10:24:18+03:00" level=info msg="create router" func="main.main()" file="app.go, 29"
+time="2026-05-06T10:24:18+03:00" level=info msg="read application config" func="myapp/internal/config.GetConfig.func1()" file="config.go, 44"
+time="2026-05-06T10:24:18+03:00" level=info msg="handlers registered" func="main.main()" file="app.go, 95"
+time="2026-05-06T10:24:18+03:00" level=info msg="start application" func="main.start()" file="app.go, 102"
+time="2026-05-06T10:24:18+03:00" level=info msg="listen tcp" func="main.start()" file="app.go, 120"
+time="2026-05-06T10:24:18+03:00" level=info msg="server is listening :8080" func="main.start()" file="app.go, 122"
+time="2026-05-06T10:24:39+03:00" level=warning msg="smtp send failed in debug mode; using on-page otp code" func="myapp/internal/web/handlers.(*handler).sendVerificationCode()" file="handler.go, 1276" domain=web error="smtp client: EOF" layer=handler
+time="2026-05-06T10:24:39+03:00" level=info msg="verification code sent" func="myapp/internal/web/handlers.(*handler).StartLogin()" file="handler.go, 885" debug_otp_code=961228 domain=web email=samsonov_va@icloud.com flow=login layer=handler
+time="2026-05-06T10:37:10+03:00" level=warning msg="smtp send failed in debug mode; using on-page otp code" func="myapp/internal/web/handlers.(*handler).sendVerificationCode()" file="handler.go, 1276" domain=web error="smtp client: EOF" layer=handler
+time="2026-05-06T10:37:10+03:00" level=info msg="verification code sent" func="myapp/internal/web/handlers.(*handler).StartLogin()" file="handler.go, 885" debug_otp_code=803652 domain=web email=samsonov_va@icloud.com flow=login layer=handler
+time="2026-05-06T10:37:19+03:00" level=info msg="verification code sent" func="myapp/internal/web/handlers.(*handler).ConfirmLogin()" file="handler.go, 976" domain=web email=samsonov_va@icloud.com flow=login layer=handler
+time="2026-05-06T10:40:07+03:00" level=info msg="service create event" func="myapp/internal/events/event.(*Service).CreateEvent()" file="service.go, 47" domain=events event_name="тест" layer=service module=event
+time="2026-05-06T10:40:07+03:00" level=info msg="service create event venue" func="myapp/internal/events/venue.(*Service).CreateEventVenue()" file="service.go, 254" domain=events event_id=4 layer=service module=venue
+time="2026-05-06T10:40:07+03:00" level=info msg="service create event menu item" func="myapp/internal/events/event.(*Service).CreateEventMenuItem()" file="service.go, 114" domain=events event_id=4 layer=service module=event
+time="2026-05-06T10:40:07+03:00" level=info msg="service create event menu item" func="myapp/internal/events/event.(*Service).CreateEventMenuItem()" file="service.go, 114" domain=events event_id=4 layer=service module=event
+time="2026-05-06T10:40:07+03:00" level=info msg="service create event menu item" func="myapp/internal/events/event.(*Service).CreateEventMenuItem()" file="service.go, 114" domain=events event_id=4 layer=service module=event
+time="2026-05-06T10:40:07+03:00" level=info msg="service create event menu item" func="myapp/internal/events/event.(*Service).CreateEventMenuItem()" file="service.go, 114" domain=events event_id=4 layer=service module=event
+time="2026-05-06T10:40:07+03:00" level=info msg="service create event menu item" func="myapp/internal/events/event.(*Service).CreateEventMenuItem()" file="service.go, 114" domain=events event_id=4 layer=service module=event
+time="2026-05-06T10:40:07+03:00" level=info msg="service create event menu item" func="myapp/internal/events/event.(*Service).CreateEventMenuItem()" file="service.go, 114" domain=events event_id=4 layer=service module=event
+time="2026-05-06T10:40:07+03:00" level=info msg="service create event menu item" func="myapp/internal/events/event.(*Service).CreateEventMenuItem()" file="service.go, 114" domain=events event_id=4 layer=service module=event
+time="2026-05-06T10:40:07+03:00" level=info msg="service create event menu item" func="myapp/internal/events/event.(*Service).CreateEventMenuItem()" file="service.go, 114" domain=events event_id=4 layer=service module=event
+time="2026-05-06T10:40:07+03:00" level=info msg="service create event menu item" func="myapp/internal/events/event.(*Service).CreateEventMenuItem()" file="service.go, 114" domain=events event_id=4 layer=service module=event
+time="2026-05-06T10:40:07+03:00" level=info msg="service create event menu item" func="myapp/internal/events/event.(*Service).CreateEventMenuItem()" file="service.go, 114" domain=events event_id=4 layer=service module=event
+time="2026-05-06T10:40:07+03:00" level=info msg="service create event menu item" func="myapp/internal/events/event.(*Service).CreateEventMenuItem()" file="service.go, 114" domain=events event_id=4 layer=service module=event
+time="2026-05-06T10:40:07+03:00" level=info msg="service create event menu item" func="myapp/internal/events/event.(*Service).CreateEventMenuItem()" file="service.go, 114" domain=events event_id=4 layer=service module=event
+time="2026-05-06T10:40:07+03:00" level=info msg="service create event menu item" func="myapp/internal/events/event.(*Service).CreateEventMenuItem()" file="service.go, 114" domain=events event_id=4 layer=service module=event
+time="2026-05-06T10:40:07+03:00" level=info msg="service create event menu item" func="myapp/internal/events/event.(*Service).CreateEventMenuItem()" file="service.go, 114" domain=events event_id=4 layer=service module=event
+time="2026-05-06T10:40:07+03:00" level=info msg="service create event menu item" func="myapp/internal/events/event.(*Service).CreateEventMenuItem()" file="service.go, 114" domain=events event_id=4 layer=service module=event
+time="2026-05-06T10:40:07+03:00" level=info msg="service create event menu item" func="myapp/internal/events/event.(*Service).CreateEventMenuItem()" file="service.go, 114" domain=events event_id=4 layer=service module=event
+time="2026-05-06T10:40:07+03:00" level=info msg="service create event menu item" func="myapp/internal/events/event.(*Service).CreateEventMenuItem()" file="service.go, 114" domain=events event_id=4 layer=service module=event
+time="2026-05-06T10:40:07+03:00" level=info msg="service create event menu item" func="myapp/internal/events/event.(*Service).CreateEventMenuItem()" file="service.go, 114" domain=events event_id=4 layer=service module=event
+time="2026-05-06T10:40:07+03:00" level=info msg="service create event menu item" func="myapp/internal/events/event.(*Service).CreateEventMenuItem()" file="service.go, 114" domain=events event_id=4 layer=service module=event
+time="2026-05-06T10:40:07+03:00" level=info msg="service create event menu item" func="myapp/internal/events/event.(*Service).CreateEventMenuItem()" file="service.go, 114" domain=events event_id=4 layer=service module=event
+time="2026-05-06T10:40:07+03:00" level=info msg="service create event menu item" func="myapp/internal/events/event.(*Service).CreateEventMenuItem()" file="service.go, 114" domain=events event_id=4 layer=service module=event
+time="2026-05-06T10:40:07+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 131" domain=events event_menu_item_id=8 layer=service module=event
+time="2026-05-06T10:40:07+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 131" domain=events event_menu_item_id=9 layer=service module=event
+time="2026-05-06T10:40:07+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 131" domain=events event_menu_item_id=10 layer=service module=event
+time="2026-05-06T10:40:07+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 131" domain=events event_menu_item_id=11 layer=service module=event
+time="2026-05-06T10:40:07+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 131" domain=events event_menu_item_id=12 layer=service module=event
+time="2026-05-06T10:40:07+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 131" domain=events event_menu_item_id=13 layer=service module=event
+time="2026-05-06T10:40:07+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 131" domain=events event_menu_item_id=14 layer=service module=event
+time="2026-05-06T10:40:07+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 131" domain=events event_menu_item_id=15 layer=service module=event
+time="2026-05-06T10:40:07+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 131" domain=events event_menu_item_id=16 layer=service module=event
+time="2026-05-06T10:40:07+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 131" domain=events event_menu_item_id=17 layer=service module=event
+time="2026-05-06T10:40:07+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 131" domain=events event_menu_item_id=18 layer=service module=event
+time="2026-05-06T10:40:07+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 131" domain=events event_menu_item_id=19 layer=service module=event
+time="2026-05-06T10:40:07+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 131" domain=events event_menu_item_id=20 layer=service module=event
+time="2026-05-06T10:40:07+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 131" domain=events event_menu_item_id=21 layer=service module=event
+time="2026-05-06T10:40:07+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 131" domain=events event_menu_item_id=22 layer=service module=event
+time="2026-05-06T10:40:07+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 131" domain=events event_menu_item_id=23 layer=service module=event
+time="2026-05-06T10:40:07+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 131" domain=events event_menu_item_id=24 layer=service module=event
+time="2026-05-06T10:40:07+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 131" domain=events event_menu_item_id=25 layer=service module=event
+time="2026-05-06T10:40:07+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 131" domain=events event_menu_item_id=26 layer=service module=event
+time="2026-05-06T10:40:07+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 131" domain=events event_menu_item_id=27 layer=service module=event
+time="2026-05-06T10:40:07+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 131" domain=events event_menu_item_id=28 layer=service module=event
+time="2026-05-06T11:17:39+03:00" level=info msg="create router" func="main.main()" file="app.go, 29"
+time="2026-05-06T11:17:39+03:00" level=info msg="read application config" func="myapp/internal/config.GetConfig.func1()" file="config.go, 44"
+time="2026-05-06T11:17:39+03:00" level=info msg="handlers registered" func="main.main()" file="app.go, 95"
+time="2026-05-06T11:17:39+03:00" level=info msg="start application" func="main.start()" file="app.go, 102"
+time="2026-05-06T11:17:39+03:00" level=info msg="listen tcp" func="main.start()" file="app.go, 120"
+time="2026-05-06T11:17:39+03:00" level=info msg="server is listening :8080" func="main.start()" file="app.go, 122"
+time="2026-05-06T11:18:12+03:00" level=info msg="service update event" func="myapp/internal/events/event.(*Service).UpdateEvent()" file="service.go, 96" domain=events event_id=4 layer=service module=event
+time="2026-05-06T11:18:12+03:00" level=info msg="service update event venue" func="myapp/internal/events/venue.(*Service).UpdateEventVenue()" file="service.go, 294" domain=events event_venue_id=4 layer=service module=venue
+time="2026-05-06T11:18:12+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 131" domain=events event_menu_item_id=8 layer=service module=event
+time="2026-05-06T11:18:12+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 131" domain=events event_menu_item_id=9 layer=service module=event
+time="2026-05-06T11:18:12+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 131" domain=events event_menu_item_id=10 layer=service module=event
+time="2026-05-06T11:18:12+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 131" domain=events event_menu_item_id=11 layer=service module=event
+time="2026-05-06T11:18:12+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 131" domain=events event_menu_item_id=12 layer=service module=event
+time="2026-05-06T11:18:12+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 131" domain=events event_menu_item_id=13 layer=service module=event
+time="2026-05-06T11:18:12+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 131" domain=events event_menu_item_id=14 layer=service module=event
+time="2026-05-06T11:18:12+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 131" domain=events event_menu_item_id=15 layer=service module=event
+time="2026-05-06T11:18:12+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 131" domain=events event_menu_item_id=16 layer=service module=event
+time="2026-05-06T11:18:12+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 131" domain=events event_menu_item_id=17 layer=service module=event
+time="2026-05-06T11:18:12+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 131" domain=events event_menu_item_id=18 layer=service module=event
+time="2026-05-06T11:18:12+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 131" domain=events event_menu_item_id=19 layer=service module=event
+time="2026-05-06T11:18:12+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 131" domain=events event_menu_item_id=20 layer=service module=event
+time="2026-05-06T11:18:12+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 131" domain=events event_menu_item_id=21 layer=service module=event
+time="2026-05-06T11:18:12+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 131" domain=events event_menu_item_id=22 layer=service module=event
+time="2026-05-06T11:18:12+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 131" domain=events event_menu_item_id=23 layer=service module=event
+time="2026-05-06T11:18:12+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 131" domain=events event_menu_item_id=24 layer=service module=event
+time="2026-05-06T11:18:12+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 131" domain=events event_menu_item_id=25 layer=service module=event
+time="2026-05-06T11:18:12+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 131" domain=events event_menu_item_id=26 layer=service module=event
+time="2026-05-06T11:18:12+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 131" domain=events event_menu_item_id=27 layer=service module=event
+time="2026-05-06T11:18:12+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 131" domain=events event_menu_item_id=28 layer=service module=event
+time="2026-05-06T11:45:48+03:00" level=info msg="create router" func="main.main()" file="app.go, 29"
+time="2026-05-06T11:45:48+03:00" level=info msg="read application config" func="myapp/internal/config.GetConfig.func1()" file="config.go, 44"
+time="2026-05-06T11:45:48+03:00" level=info msg="handlers registered" func="main.main()" file="app.go, 95"
+time="2026-05-06T11:45:48+03:00" level=info msg="start application" func="main.start()" file="app.go, 102"
+time="2026-05-06T11:45:48+03:00" level=info msg="listen tcp" func="main.start()" file="app.go, 120"
+time="2026-05-06T11:45:48+03:00" level=info msg="server is listening :8080" func="main.start()" file="app.go, 122"
+time="2026-05-06T11:46:00+03:00" level=error msg="get event failed" func="myapp/internal/web/handlers.(*handler).ShowEventCreated()" file="events.go, 462" domain=web error="ERROR: column \"pricing_min_guests\" does not exist (SQLSTATE 42703)" layer=handler
+time="2026-05-06T11:49:43+03:00" level=info msg="create router" func="main.main()" file="app.go, 29"
+time="2026-05-06T11:49:43+03:00" level=info msg="read application config" func="myapp/internal/config.GetConfig.func1()" file="config.go, 44"
+time="2026-05-06T11:49:43+03:00" level=info msg="handlers registered" func="main.main()" file="app.go, 95"
+time="2026-05-06T11:49:43+03:00" level=info msg="start application" func="main.start()" file="app.go, 102"
+time="2026-05-06T11:49:43+03:00" level=info msg="listen tcp" func="main.start()" file="app.go, 120"
+time="2026-05-06T11:49:43+03:00" level=info msg="server is listening :8080" func="main.start()" file="app.go, 122"
+time="2026-05-06T11:50:50+03:00" level=info msg="service update event" func="myapp/internal/events/event.(*Service).UpdateEvent()" file="service.go, 102" domain=events event_id=4 layer=service module=event
+time="2026-05-06T11:50:50+03:00" level=info msg="service update event venue" func="myapp/internal/events/venue.(*Service).UpdateEventVenue()" file="service.go, 294" domain=events event_venue_id=4 layer=service module=venue
+time="2026-05-06T11:50:50+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 137" domain=events event_menu_item_id=8 layer=service module=event
+time="2026-05-06T11:50:50+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 137" domain=events event_menu_item_id=9 layer=service module=event
+time="2026-05-06T11:50:50+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 137" domain=events event_menu_item_id=10 layer=service module=event
+time="2026-05-06T11:50:50+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 137" domain=events event_menu_item_id=11 layer=service module=event
+time="2026-05-06T11:50:50+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 137" domain=events event_menu_item_id=12 layer=service module=event
+time="2026-05-06T11:50:50+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 137" domain=events event_menu_item_id=13 layer=service module=event
+time="2026-05-06T11:50:50+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 137" domain=events event_menu_item_id=14 layer=service module=event
+time="2026-05-06T11:50:50+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 137" domain=events event_menu_item_id=15 layer=service module=event
+time="2026-05-06T11:50:50+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 137" domain=events event_menu_item_id=16 layer=service module=event
+time="2026-05-06T11:50:50+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 137" domain=events event_menu_item_id=17 layer=service module=event
+time="2026-05-06T11:50:50+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 137" domain=events event_menu_item_id=18 layer=service module=event
+time="2026-05-06T11:50:50+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 137" domain=events event_menu_item_id=19 layer=service module=event
+time="2026-05-06T11:50:50+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 137" domain=events event_menu_item_id=20 layer=service module=event
+time="2026-05-06T11:50:50+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 137" domain=events event_menu_item_id=21 layer=service module=event
+time="2026-05-06T11:50:50+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 137" domain=events event_menu_item_id=22 layer=service module=event
+time="2026-05-06T11:50:50+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 137" domain=events event_menu_item_id=23 layer=service module=event
+time="2026-05-06T11:50:50+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 137" domain=events event_menu_item_id=24 layer=service module=event
+time="2026-05-06T11:50:50+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 137" domain=events event_menu_item_id=25 layer=service module=event
+time="2026-05-06T11:50:50+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 137" domain=events event_menu_item_id=26 layer=service module=event
+time="2026-05-06T11:50:50+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 137" domain=events event_menu_item_id=27 layer=service module=event
+time="2026-05-06T11:50:50+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 137" domain=events event_menu_item_id=28 layer=service module=event
+time="2026-05-06T11:56:30+03:00" level=info msg="service update event" func="myapp/internal/events/event.(*Service).UpdateEvent()" file="service.go, 102" domain=events event_id=4 layer=service module=event
+time="2026-05-06T11:56:30+03:00" level=info msg="service update event venue" func="myapp/internal/events/venue.(*Service).UpdateEventVenue()" file="service.go, 294" domain=events event_venue_id=4 layer=service module=venue
+time="2026-05-06T11:56:30+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 137" domain=events event_menu_item_id=8 layer=service module=event
+time="2026-05-06T11:56:30+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 137" domain=events event_menu_item_id=9 layer=service module=event
+time="2026-05-06T11:56:30+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 137" domain=events event_menu_item_id=10 layer=service module=event
+time="2026-05-06T11:56:30+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 137" domain=events event_menu_item_id=11 layer=service module=event
+time="2026-05-06T11:56:30+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 137" domain=events event_menu_item_id=12 layer=service module=event
+time="2026-05-06T11:56:30+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 137" domain=events event_menu_item_id=13 layer=service module=event
+time="2026-05-06T11:56:30+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 137" domain=events event_menu_item_id=14 layer=service module=event
+time="2026-05-06T11:56:30+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 137" domain=events event_menu_item_id=15 layer=service module=event
+time="2026-05-06T11:56:30+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 137" domain=events event_menu_item_id=16 layer=service module=event
+time="2026-05-06T11:56:30+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 137" domain=events event_menu_item_id=17 layer=service module=event
+time="2026-05-06T11:56:30+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 137" domain=events event_menu_item_id=18 layer=service module=event
+time="2026-05-06T11:56:30+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 137" domain=events event_menu_item_id=19 layer=service module=event
+time="2026-05-06T11:56:30+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 137" domain=events event_menu_item_id=20 layer=service module=event
+time="2026-05-06T11:56:30+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 137" domain=events event_menu_item_id=21 layer=service module=event
+time="2026-05-06T11:56:30+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 137" domain=events event_menu_item_id=22 layer=service module=event
+time="2026-05-06T11:56:30+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 137" domain=events event_menu_item_id=23 layer=service module=event
+time="2026-05-06T11:56:30+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 137" domain=events event_menu_item_id=24 layer=service module=event
+time="2026-05-06T11:56:30+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 137" domain=events event_menu_item_id=25 layer=service module=event
+time="2026-05-06T11:56:30+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 137" domain=events event_menu_item_id=26 layer=service module=event
+time="2026-05-06T11:56:30+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 137" domain=events event_menu_item_id=27 layer=service module=event
+time="2026-05-06T11:56:30+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 137" domain=events event_menu_item_id=28 layer=service module=event
+time="2026-05-06T12:00:53+03:00" level=info msg="create router" func="main.main()" file="app.go, 29"
+time="2026-05-06T12:00:53+03:00" level=info msg="read application config" func="myapp/internal/config.GetConfig.func1()" file="config.go, 44"
+time="2026-05-06T12:00:53+03:00" level=info msg="handlers registered" func="main.main()" file="app.go, 95"
+time="2026-05-06T12:00:53+03:00" level=info msg="start application" func="main.start()" file="app.go, 102"
+time="2026-05-06T12:00:53+03:00" level=info msg="listen tcp" func="main.start()" file="app.go, 120"
+time="2026-05-06T12:00:53+03:00" level=info msg="server is listening :8080" func="main.start()" file="app.go, 122"
+time="2026-05-06T12:02:24+03:00" level=info msg="service update event" func="myapp/internal/events/event.(*Service).UpdateEvent()" file="service.go, 102" domain=events event_id=4 layer=service module=event
+time="2026-05-06T12:02:24+03:00" level=info msg="service update event venue" func="myapp/internal/events/venue.(*Service).UpdateEventVenue()" file="service.go, 294" domain=events event_venue_id=4 layer=service module=venue
+time="2026-05-06T12:02:24+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 137" domain=events event_menu_item_id=8 layer=service module=event
+time="2026-05-06T12:02:24+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 137" domain=events event_menu_item_id=9 layer=service module=event
+time="2026-05-06T12:02:24+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 137" domain=events event_menu_item_id=10 layer=service module=event
+time="2026-05-06T12:02:24+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 137" domain=events event_menu_item_id=11 layer=service module=event
+time="2026-05-06T12:02:24+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 137" domain=events event_menu_item_id=12 layer=service module=event
+time="2026-05-06T12:02:24+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 137" domain=events event_menu_item_id=13 layer=service module=event
+time="2026-05-06T12:02:24+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 137" domain=events event_menu_item_id=14 layer=service module=event
+time="2026-05-06T12:02:24+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 137" domain=events event_menu_item_id=15 layer=service module=event
+time="2026-05-06T12:02:24+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 137" domain=events event_menu_item_id=16 layer=service module=event
+time="2026-05-06T12:02:24+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 137" domain=events event_menu_item_id=17 layer=service module=event
+time="2026-05-06T12:02:24+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 137" domain=events event_menu_item_id=18 layer=service module=event
+time="2026-05-06T12:02:24+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 137" domain=events event_menu_item_id=19 layer=service module=event
+time="2026-05-06T12:02:24+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 137" domain=events event_menu_item_id=20 layer=service module=event
+time="2026-05-06T12:02:24+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 137" domain=events event_menu_item_id=21 layer=service module=event
+time="2026-05-06T12:02:24+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 137" domain=events event_menu_item_id=22 layer=service module=event
+time="2026-05-06T12:02:24+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 137" domain=events event_menu_item_id=23 layer=service module=event
+time="2026-05-06T12:02:24+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 137" domain=events event_menu_item_id=24 layer=service module=event
+time="2026-05-06T12:02:24+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 137" domain=events event_menu_item_id=25 layer=service module=event
+time="2026-05-06T12:02:24+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 137" domain=events event_menu_item_id=26 layer=service module=event
+time="2026-05-06T12:02:24+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 137" domain=events event_menu_item_id=27 layer=service module=event
+time="2026-05-06T12:02:24+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 137" domain=events event_menu_item_id=28 layer=service module=event
+time="2026-05-06T12:23:38+03:00" level=info msg="create router" func="main.main()" file="app.go, 29"
+time="2026-05-06T12:23:38+03:00" level=info msg="read application config" func="myapp/internal/config.GetConfig.func1()" file="config.go, 44"
+time="2026-05-06T12:23:38+03:00" level=info msg="handlers registered" func="main.main()" file="app.go, 95"
+time="2026-05-06T12:23:38+03:00" level=info msg="start application" func="main.start()" file="app.go, 102"
+time="2026-05-06T12:23:38+03:00" level=info msg="listen tcp" func="main.start()" file="app.go, 120"
+time="2026-05-06T12:23:38+03:00" level=info msg="server is listening :8080" func="main.start()" file="app.go, 122"
+time="2026-05-06T12:25:57+03:00" level=info msg="service delete event" func="myapp/internal/events/event.(*Service).DeleteEvent()" file="service.go, 111" domain=events event_id=4 layer=service module=event
+time="2026-05-06T12:27:49+03:00" level=info msg="service create event" func="myapp/internal/events/event.(*Service).CreateEvent()" file="service.go, 50" domain=events event_name="тест 2" layer=service module=event
+time="2026-05-06T12:27:49+03:00" level=info msg="service create event venue" func="myapp/internal/events/venue.(*Service).CreateEventVenue()" file="service.go, 254" domain=events event_id=5 layer=service module=venue
+time="2026-05-06T12:27:49+03:00" level=info msg="service create event venue equipment" func="myapp/internal/events/equipment.(*Service).CreateEventVenueEquipment()" file="service.go, 235" domain=events event_venue_id=5 layer=service module=equipment
+time="2026-05-06T12:27:49+03:00" level=error msg="create event details failed" func="myapp/internal/web/handlers.(*handler).CreateEventFromWizard()" file="events.go, 248" domain=web error="ERROR: cannot insert a non-DEFAULT value into column \"total_price\" (SQLSTATE 428C9)" layer=handler
+time="2026-05-06T12:27:49+03:00" level=info msg="service delete event" func="myapp/internal/events/event.(*Service).DeleteEvent()" file="service.go, 111" domain=events event_id=5 layer=service module=event
+time="2026-05-06T12:28:06+03:00" level=info msg="service create event" func="myapp/internal/events/event.(*Service).CreateEvent()" file="service.go, 50" domain=events event_name="тест 2" layer=service module=event
+time="2026-05-06T12:28:06+03:00" level=info msg="service create event venue" func="myapp/internal/events/venue.(*Service).CreateEventVenue()" file="service.go, 254" domain=events event_id=6 layer=service module=venue
+time="2026-05-06T12:28:06+03:00" level=info msg="service create event venue equipment" func="myapp/internal/events/equipment.(*Service).CreateEventVenueEquipment()" file="service.go, 235" domain=events event_venue_id=6 layer=service module=equipment
+time="2026-05-06T12:28:06+03:00" level=error msg="create event details failed" func="myapp/internal/web/handlers.(*handler).CreateEventFromWizard()" file="events.go, 248" domain=web error="ERROR: cannot insert a non-DEFAULT value into column \"total_price\" (SQLSTATE 428C9)" layer=handler
+time="2026-05-06T12:28:06+03:00" level=info msg="service delete event" func="myapp/internal/events/event.(*Service).DeleteEvent()" file="service.go, 111" domain=events event_id=6 layer=service module=event
+time="2026-05-06T12:30:35+03:00" level=info msg="create router" func="main.main()" file="app.go, 29"
+time="2026-05-06T12:30:35+03:00" level=info msg="read application config" func="myapp/internal/config.GetConfig.func1()" file="config.go, 44"
+time="2026-05-06T12:30:35+03:00" level=info msg="handlers registered" func="main.main()" file="app.go, 95"
+time="2026-05-06T12:30:35+03:00" level=info msg="start application" func="main.start()" file="app.go, 102"
+time="2026-05-06T12:30:35+03:00" level=info msg="listen tcp" func="main.start()" file="app.go, 120"
+time="2026-05-06T12:30:35+03:00" level=info msg="server is listening :8080" func="main.start()" file="app.go, 122"
+time="2026-05-06T12:31:25+03:00" level=info msg="service create event" func="myapp/internal/events/event.(*Service).CreateEvent()" file="service.go, 50" domain=events event_name="тест 2" layer=service module=event
+time="2026-05-06T12:31:25+03:00" level=info msg="service create event venue" func="myapp/internal/events/venue.(*Service).CreateEventVenue()" file="service.go, 254" domain=events event_id=7 layer=service module=venue
+time="2026-05-06T12:31:25+03:00" level=info msg="service create event venue equipment" func="myapp/internal/events/equipment.(*Service).CreateEventVenueEquipment()" file="service.go, 235" domain=events event_venue_id=7 layer=service module=equipment
+time="2026-05-06T12:31:25+03:00" level=info msg="service create event venue equipment" func="myapp/internal/events/equipment.(*Service).CreateEventVenueEquipment()" file="service.go, 235" domain=events event_venue_id=7 layer=service module=equipment
+time="2026-05-06T12:31:25+03:00" level=info msg="service create event menu item" func="myapp/internal/events/event.(*Service).CreateEventMenuItem()" file="service.go, 120" domain=events event_id=7 layer=service module=event
+time="2026-05-06T12:31:25+03:00" level=info msg="service create event menu item" func="myapp/internal/events/event.(*Service).CreateEventMenuItem()" file="service.go, 120" domain=events event_id=7 layer=service module=event
+time="2026-05-06T12:31:25+03:00" level=info msg="service create event menu item" func="myapp/internal/events/event.(*Service).CreateEventMenuItem()" file="service.go, 120" domain=events event_id=7 layer=service module=event
+time="2026-05-06T12:31:25+03:00" level=info msg="service create event menu item" func="myapp/internal/events/event.(*Service).CreateEventMenuItem()" file="service.go, 120" domain=events event_id=7 layer=service module=event
+time="2026-05-06T12:31:25+03:00" level=info msg="service create event menu item" func="myapp/internal/events/event.(*Service).CreateEventMenuItem()" file="service.go, 120" domain=events event_id=7 layer=service module=event
+time="2026-05-06T12:31:25+03:00" level=info msg="service create event menu item" func="myapp/internal/events/event.(*Service).CreateEventMenuItem()" file="service.go, 120" domain=events event_id=7 layer=service module=event
+time="2026-05-06T12:31:25+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 137" domain=events event_menu_item_id=29 layer=service module=event
+time="2026-05-06T12:31:25+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 137" domain=events event_menu_item_id=30 layer=service module=event
+time="2026-05-06T12:31:25+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 137" domain=events event_menu_item_id=31 layer=service module=event
+time="2026-05-06T12:31:25+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 137" domain=events event_menu_item_id=32 layer=service module=event
+time="2026-05-06T12:31:25+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 137" domain=events event_menu_item_id=33 layer=service module=event
+time="2026-05-06T12:31:25+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 137" domain=events event_menu_item_id=34 layer=service module=event
+time="2026-05-06T13:04:04+03:00" level=error msg="create category failed" func="myapp/internal/events/menu.(*Handler).CreateCategory()" file="handler.go, 647" domain=events error="ERROR: duplicate key value violates unique constraint \"menu_categories_name_key\" (SQLSTATE 23505)" layer=handler module=menu
+time="2026-05-06T13:31:31+03:00" level=info msg="create router" func="main.main()" file="app.go, 29"
+time="2026-05-06T13:31:31+03:00" level=info msg="read application config" func="myapp/internal/config.GetConfig.func1()" file="config.go, 44"
+time="2026-05-06T13:31:31+03:00" level=info msg="handlers registered" func="main.main()" file="app.go, 95"
+time="2026-05-06T13:31:31+03:00" level=info msg="start application" func="main.start()" file="app.go, 102"
+time="2026-05-06T13:31:31+03:00" level=info msg="listen tcp" func="main.start()" file="app.go, 120"
+time="2026-05-06T13:31:31+03:00" level=info msg="server is listening :8080" func="main.start()" file="app.go, 122"
+time="2026-05-06T13:35:40+03:00" level=info msg="service create menu item with recipe" func="myapp/internal/events/menu.(*Service).CreateMenuItemWithRecipe()" file="service.go, 616" domain=events layer=service menu_item_name="Хот Дог Эшелон" module=menu
+time="2026-05-06T13:35:53+03:00" level=info msg="service update menu item with recipe" func="myapp/internal/events/menu.(*Service).UpdateMenuItemWithRecipe()" file="service.go, 740" domain=events layer=service menu_item_id=40 module=menu
+time="2026-05-06T13:52:06+03:00" level=info msg="create router" func="main.main()" file="app.go, 29"
+time="2026-05-06T13:52:06+03:00" level=info msg="read application config" func="myapp/internal/config.GetConfig.func1()" file="config.go, 44"
+time="2026-05-06T13:52:06+03:00" level=info msg="handlers registered" func="main.main()" file="app.go, 95"
+time="2026-05-06T13:52:06+03:00" level=info msg="start application" func="main.start()" file="app.go, 102"
+time="2026-05-06T13:52:06+03:00" level=info msg="listen tcp" func="main.start()" file="app.go, 120"
+time="2026-05-06T13:52:06+03:00" level=info msg="server is listening :8080" func="main.start()" file="app.go, 122"
+time="2026-05-06T13:52:22+03:00" level=info msg="service update menu item with recipe" func="myapp/internal/events/menu.(*Service).UpdateMenuItemWithRecipe()" file="service.go, 750" domain=events layer=service menu_item_id=40 module=menu
+time="2026-05-06T13:54:47+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 139" domain=events event_menu_item_id=29 layer=service module=event
+time="2026-05-06T13:54:47+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 139" domain=events event_menu_item_id=30 layer=service module=event
+time="2026-05-06T13:54:47+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 139" domain=events event_menu_item_id=31 layer=service module=event
+time="2026-05-06T13:54:47+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 139" domain=events event_menu_item_id=32 layer=service module=event
+time="2026-05-06T13:54:47+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 139" domain=events event_menu_item_id=33 layer=service module=event
+time="2026-05-06T13:54:47+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 139" domain=events event_menu_item_id=34 layer=service module=event
+time="2026-05-06T13:54:47+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 139" domain=events event_menu_item_id=29 layer=service module=event
+time="2026-05-06T13:54:47+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 139" domain=events event_menu_item_id=30 layer=service module=event
+time="2026-05-06T13:54:47+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 139" domain=events event_menu_item_id=31 layer=service module=event
+time="2026-05-06T13:54:47+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 139" domain=events event_menu_item_id=32 layer=service module=event
+time="2026-05-06T13:54:47+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 139" domain=events event_menu_item_id=33 layer=service module=event
+time="2026-05-06T13:54:47+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 139" domain=events event_menu_item_id=34 layer=service module=event
+time="2026-05-06T13:54:47+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 139" domain=events event_menu_item_id=29 layer=service module=event
+time="2026-05-06T13:54:47+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 139" domain=events event_menu_item_id=30 layer=service module=event
+time="2026-05-06T13:54:47+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 139" domain=events event_menu_item_id=31 layer=service module=event
+time="2026-05-06T13:54:47+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 139" domain=events event_menu_item_id=32 layer=service module=event
+time="2026-05-06T13:54:47+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 139" domain=events event_menu_item_id=33 layer=service module=event
+time="2026-05-06T13:54:47+03:00" level=info msg="service update event menu item" func="myapp/internal/events/event.(*Service).UpdateEventMenuItem()" file="service.go, 139" domain=events event_menu_item_id=34 layer=service module=event
+time="2026-05-08T16:40:11+03:00" level=info msg="create router" func="main.main()" file="app.go, 30"
+time="2026-05-08T16:40:11+03:00" level=info msg="read application config" func="myapp/internal/config.GetConfig.func1()" file="config.go, 44"
+time="2026-05-08T16:40:11+03:00" level=info msg="handlers registered" func="main.main()" file="app.go, 99"
+time="2026-05-08T16:40:11+03:00" level=info msg="start application" func="main.start()" file="app.go, 106"
+time="2026-05-08T16:40:11+03:00" level=info msg="listen tcp" func="main.start()" file="app.go, 124"
+time="2026-05-08T16:40:11+03:00" level=info msg="server is listening :8080" func="main.start()" file="app.go, 126"
+time="2026-05-08T16:40:43+03:00" level=info msg="verification email queued" func="myapp/internal/web/handlers.(*handler).enqueueVerificationCode()" file="handler.go, 1348" domain=web email=samsonov_va@icloud.com flow=login layer=handler
+time="2026-05-08T16:40:43+03:00" level=info msg="verification code sent" func="myapp/internal/web/handlers.(*handler).StartLogin()" file="handler.go, 917" debug_otp_code=596825 domain=web email=samsonov_va@icloud.com flow=login layer=handler
+time="2026-05-08T16:41:13+03:00" level=info msg="verification code sent" func="myapp/internal/web/handlers.(*handler).ConfirmLogin()" file="handler.go, 1008" domain=web email=samsonov_va@icloud.com flow=login layer=handler
+time="2026-05-08T16:41:48+03:00" level=info msg="verification email queued" func="myapp/internal/web/handlers.(*handler).enqueueVerificationCode()" file="handler.go, 1348" domain=web email=samsonov_va@icloud.com flow=login layer=handler
+time="2026-05-08T16:41:48+03:00" level=info msg="verification code sent" func="myapp/internal/web/handlers.(*handler).StartLogin()" file="handler.go, 917" debug_otp_code=568971 domain=web email=samsonov_va@icloud.com flow=login layer=handler
+time="2026-05-08T16:43:05+03:00" level=info msg="verification code sent" func="myapp/internal/web/handlers.(*handler).ConfirmLogin()" file="handler.go, 1008" domain=web email=samsonov_va@icloud.com flow=login layer=handler
+time="2026-05-08T23:01:31+03:00" level=info msg="create router" func="main.main()" file="app.go, 30"
+time="2026-05-08T23:01:31+03:00" level=info msg="read application config" func="myapp/internal/config.GetConfig.func1()" file="config.go, 44"
+time="2026-05-08T23:01:31+03:00" level=info msg="handlers registered" func="main.main()" file="app.go, 99"
+time="2026-05-08T23:01:31+03:00" level=info msg="start application" func="main.start()" file="app.go, 106"
+time="2026-05-08T23:01:31+03:00" level=info msg="listen tcp" func="main.start()" file="app.go, 124"
+time="2026-05-08T23:01:31+03:00" level=info msg="server is listening :8080" func="main.start()" file="app.go, 126"
+time="2026-05-09T13:17:20+03:00" level=info msg="create router" func="main.main()" file="app.go, 30"
+time="2026-05-09T13:17:20+03:00" level=info msg="read application config" func="myapp/internal/config.GetConfig.func1()" file="config.go, 44"
+time="2026-05-09T13:17:20+03:00" level=info msg="handlers registered" func="main.main()" file="app.go, 99"
+time="2026-05-09T13:17:20+03:00" level=info msg="start application" func="main.start()" file="app.go, 106"
+time="2026-05-09T13:17:20+03:00" level=info msg="listen tcp" func="main.start()" file="app.go, 124"
+time="2026-05-09T13:17:20+03:00" level=info msg="server is listening :8080" func="main.start()" file="app.go, 126"
+time="2026-05-09T13:17:24+03:00" level=warning msg="failed to load current user from auth cookie" func="myapp/internal/web/handlers.(*handler).ShowVenues()" file="venues.go, 13" domain=web error="http: named cookie not present" layer=handler
+time="2026-05-09T13:17:37+03:00" level=info msg="verification email queued" func="myapp/internal/web/handlers.(*handler).enqueueVerificationCode()" file="handler.go, 1348" domain=web email=samsonov_va@icloud.com flow=login layer=handler
+time="2026-05-09T13:17:37+03:00" level=info msg="verification code sent" func="myapp/internal/web/handlers.(*handler).StartLogin()" file="handler.go, 917" debug_otp_code=912656 domain=web email=samsonov_va@icloud.com flow=login layer=handler
+time="2026-05-09T13:17:48+03:00" level=info msg="verification code sent" func="myapp/internal/web/handlers.(*handler).ConfirmLogin()" file="handler.go, 1008" domain=web email=samsonov_va@icloud.com flow=login layer=handler

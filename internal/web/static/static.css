@@ -220,6 +220,174 @@ select {
     cursor: pointer;
 }
 
+.event-calculation-panel {
+    margin-top: 24px;
+    padding: 26px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: rgba(18, 25, 51, 0.88);
+    box-shadow: var(--shadow);
+}
+
+.calculation-status {
+    display: inline-flex;
+    align-items: center;
+    min-height: 34px;
+    padding: 0 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    color: var(--text-soft);
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+.calculation-status.is-error {
+    color: var(--error-text);
+    background: var(--error-bg);
+    border-color: var(--error-border);
+}
+
+.calculation-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.calculation-item {
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.calculation-item span,
+.calculation-breakdown span {
+    display: block;
+    color: var(--text-soft);
+    font-size: 0.9rem;
+}
+
+.calculation-item strong {
+    display: block;
+    margin-top: 8px;
+    overflow-wrap: anywhere;
+    font-size: 1.25rem;
+}
+
+.calculation-subline {
+    margin-top: 10px;
+}
+
+.calculation-subline span {
+    font-size: 0.82rem;
+}
+
+.calculation-subline strong {
+    margin-top: 2px;
+    font-size: 1.05rem;
+}
+
+.calculation-subline small {
+    display: block;
+    margin-top: 2px;
+    color: var(--text-soft);
+    font-size: 0.78rem;
+}
+
+.calculation-subline b {
+    color: var(--text);
+    font-weight: 700;
+}
+
+.muted-text {
+    color: var(--text-soft);
+    font-size: 0.9rem;
+}
+
+.event-recipe-actuals {
+    display: grid;
+    gap: 10px;
+    margin: 8px 0;
+}
+
+.event-recipe-actual-item {
+    display: grid;
+    grid-template-columns: minmax(180px, 1fr) minmax(150px, 0.5fr) minmax(220px, 0.7fr);
+    gap: 10px;
+    align-items: end;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: rgba(255, 255, 255, 0.03);
+}
+
+.event-recipe-actual-item small {
+    display: block;
+    margin-top: 4px;
+    color: var(--text-soft);
+}
+
+.calculation-breakdown {
+    display: flex;
+    gap: 12px 18px;
+    flex-wrap: wrap;
+    margin-top: 16px;
+}
+
+.calculation-breakdown strong {
+    color: var(--text);
+}
+
+.event-category-plan-block {
+    margin-top: 24px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+}
+
+.event-category-plans {
+    display: grid;
+    gap: 14px;
+}
+
+.event-category-plan-card {
+    display: grid;
+    gap: 14px;
+    padding: 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: rgba(255, 255, 255, 0.03);
+}
+
+.event-category-plan-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.event-category-plan-head strong {
+    font-size: 1.05rem;
+}
+
+.event-category-plan-head select {
+    min-height: 42px;
+    min-width: 220px;
+    padding: 0 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: 12px;
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.event-manual-quantity-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
 .btn-primary {
     color: #0b1020;
     background: var(--primary);
@@ -611,6 +779,70 @@ select {
     border-bottom: 1px solid var(--line);
 }
 
+.event-step-block {
+    margin-top: 32px;
+}
+
+.event-choice-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: rgba(255, 255, 255, 0.03);
+    cursor: pointer;
+}
+
+.event-choice-row input {
+    margin-top: 4px;
+}
+
+.event-choice-row strong,
+.event-choice-row small {
+    display: block;
+}
+
+.event-choice-row small {
+    margin-top: 6px;
+    color: var(--text-soft);
+    line-height: 1.45;
+}
+
+.event-form-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.event-filter-field {
+    min-width: 240px;
+}
+
+.event-filter-field select {
+    height: 50px;
+    padding: 0 14px;
+    border: 1px solid var(--line-strong);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text);
+}
+
+.event-form-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 28px;
+}
+
+@media (max-width: 980px) {
+    .event-form-grid,
+    .event-manual-quantity-list {
+        grid-template-columns: 1fr;
+    }
+}
+
 /* Адаптивность */
 @media (max-width: 768px) {
     .recipe-grid {
@@ -737,10 +969,101 @@ select {
     background: rgba(255, 255, 255, 0.08);
 }
 
+.venue-price-chart-wrap {
+    position: relative;
+    width: 100%;
+    min-height: 360px;
+}
+
+.venue-price-chart {
+    display: block;
+    width: 100%;
+    height: auto;
+    min-height: 320px;
+}
+
+.venue-chart-bg {
+    fill: rgba(255, 255, 255, 0.025);
+    stroke: var(--line);
+}
+
+.venue-chart-grid {
+    stroke: rgba(255, 255, 255, 0.1);
+    stroke-width: 1;
+}
+
+.venue-chart-axis {
+    stroke: rgba(255, 255, 255, 0.28);
+    stroke-width: 1.4;
+}
+
+.venue-chart-label {
+    fill: var(--text-soft);
+    font-size: 13px;
+}
+
+.venue-chart-line {
+    stroke: var(--primary);
+    stroke-width: 3.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.venue-chart-point {
+    fill: var(--panel);
+    stroke: var(--primary);
+    stroke-width: 4;
+    cursor: pointer;
+    outline: none;
+}
+
+.venue-chart-point:hover,
+.venue-chart-point:focus {
+    fill: var(--primary);
+}
+
+.venue-price-chart-tooltip {
+    position: absolute;
+    z-index: 2;
+    gap: 4px;
+    min-width: 180px;
+    padding: 10px 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: 12px;
+    background: var(--panel-strong);
+    box-shadow: 0 14px 28px rgba(0, 0, 0, 0.28);
+    color: var(--text);
+    pointer-events: none;
+}
+
+.venue-price-chart-tooltip span {
+    color: var(--text-soft);
+    font-size: 0.92rem;
+}
+
 .btn-small {
     min-height: 38px;
     padding: 0 14px;
     font-size: 0.92rem;
+}
+
+.event-title-link {
+    color: var(--text);
+}
+
+.event-title-link:hover {
+    color: var(--primary-hover);
+}
+
+.event-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.event-actions form {
+    margin: 0;
 }
 
 @media (max-width: 720px) {

@@ -4,8 +4,60 @@
         <span class="eyebrow">Профиль</span>
         <h1>Профиль пользователя</h1>
         <p class="auth-text">
-            Пока это пустая страница-заглушка. Позже здесь появятся данные профиля и настройки аккаунта.
+            Здесь собраны мероприятия, которые ты создал в системе.
         </p>
+    </div>
+
+    <div class="menu-table-card">
+        <div class="card-head menu-card-head">
+            <div>
+                <h2>Мои мероприятия</h2>
+                <p>Нажми на название, чтобы открыть карточку мероприятия.</p>
+            </div>
+            <a class="btn btn-primary" href="/events/new">Создать мероприятие</a>
+        </div>
+
+        <table class="menu-table">
+            <thead>
+                <tr>
+                    <th>Название</th>
+                    <th>Дата</th>
+                    <th>Посетители</th>
+                    <th>Команда</th>
+                    <th>Создано</th>
+                    <th>Действия</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{ if .Events }}
+                    {{ range .Events }}
+                    <tr>
+                        <td>
+                            <a class="event-title-link" href="/events/view/{{ .ID }}">
+                                <strong>{{ .Name }}</strong>
+                            </a>
+                        </td>
+                        <td>{{ .EventDate.Format "02.01.2006" }}</td>
+                        <td>{{ .Population }} чел</td>
+                        <td>{{ .TeamCount }} чел</td>
+                        <td>{{ .CreatedAt.Format "02.01.2006" }}</td>
+                        <td>
+                            <div class="event-actions">
+                                <a class="btn btn-secondary btn-small" href="/events/view/{{ .ID }}?edit=1">Редактировать</a>
+                                <form action="/events/delete/{{ .ID }}" method="post" onsubmit="return confirm('Удалить мероприятие?');">
+                                    <button type="submit" class="btn btn-secondary btn-small">Удалить</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {{ end }}
+                {{ else }}
+                    <tr>
+                        <td colspan="6" class="menu-empty-state">Пока нет созданных мероприятий.</td>
+                    </tr>
+                {{ end }}
+            </tbody>
+        </table>
     </div>
 </section>
 {{ end }}
