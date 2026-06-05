@@ -34,7 +34,7 @@ func calculateTicket(population int, teamMembersCount int, pricingMinGuests int,
 			requiresPriceAboveCeiling = false
 			warning = "Цена ограничена психологическим потолком, но удерживает риск в допустимых пределах."
 		} else {
-			warning = "Чтобы не уйти в минус больше допустимого, цена выше психологического потолка."
+			warning = "Чтобы не уйти в минус больше допустимого, рекомендованная цена выше психологического потолка."
 		}
 	}
 
@@ -44,6 +44,8 @@ func calculateTicket(population int, teamMembersCount int, pricingMinGuests int,
 	profitAtMinimumWithoutDepositReturn := expectedRevenueAtMinimum - totalWithDeposit
 	profitAtPlannedWithDepositReturn := expectedRevenueAtPlanned - totalWithoutDeposit
 	profitAtPlannedWithoutDepositReturn := expectedRevenueAtPlanned - totalWithDeposit
+	riskAtMinimumWithDepositReturn := lossAmount(profitAtMinimumWithDepositReturn)
+	riskAtMinimumWithoutDepositReturn := lossAmount(profitAtMinimumWithoutDepositReturn)
 
 	return TicketCalculationResult{
 		PaidGuests:                                      paidGuests,
@@ -67,6 +69,11 @@ func calculateTicket(population int, teamMembersCount int, pricingMinGuests int,
 		ProfitPerOrganizerAtMinimumWithoutDepositReturn: profitAtMinimumWithoutDepositReturn / float64(organizersCount),
 		ProfitPerOrganizerAtPlannedWithDepositReturn:    profitAtPlannedWithDepositReturn / float64(organizersCount),
 		ProfitPerOrganizerAtPlannedWithoutDepositReturn: profitAtPlannedWithoutDepositReturn / float64(organizersCount),
+		RiskAtMinimumWithDepositReturn:                  riskAtMinimumWithDepositReturn,
+		RiskAtMinimumWithoutDepositReturn:               riskAtMinimumWithoutDepositReturn,
+		RiskPerOrganizerAtMinimumWithDepositReturn:      riskAtMinimumWithDepositReturn / float64(organizersCount),
+		RiskPerOrganizerAtMinimumWithoutDepositReturn:   riskAtMinimumWithoutDepositReturn / float64(organizersCount),
+		RiskOverLimit:                                   math.Max(0, riskAtMinimumWithoutDepositReturn-maxAllowedLoss),
 		MaxAllowedLoss:                                  maxAllowedLoss,
 		MaxAllowedLossPerOrganizer:                      defaultMaxAllowedLoss,
 		PsychologicalCeiling:                            psychologicalCeiling,
@@ -79,12 +86,15 @@ func ResolvePricingMinimumGuests(population int, pricingMinGuests int) int {
 	maximumGuests := MaxPricingMinimumGuests(population)
 	if pricingMinGuests <= 0 {
 		pricingMinGuests = int(math.Ceil(float64(population) * 0.6))
+		if pricingMinGuests < 1 {
+			return 1
+		}
+		if pricingMinGuests > maximumGuests {
+			return maximumGuests
+		}
 	}
 	if pricingMinGuests < 1 {
 		return 1
-	}
-	if pricingMinGuests > maximumGuests {
-		return maximumGuests
 	}
 
 	return pricingMinGuests
@@ -108,6 +118,9 @@ func MaxPricingMinimumGuests(population int) int {
 
 func OptimizePricingMinimumGuests(population int, pricingMinGuests int, totalWithDeposit float64, maxAllowedLoss float64, psychologicalCeiling float64) int {
 	minimumGuests := ResolvePricingMinimumGuests(population, pricingMinGuests)
+	if pricingMinGuests > 0 {
+		return minimumGuests
+	}
 	maximumGuests := MaxPricingMinimumGuests(population)
 	if minimumGuests >= maximumGuests {
 		return minimumGuests
@@ -135,6 +148,14 @@ func resolveOrganizersCount(teamMembersCount int) int {
 
 func calculateMinimumSafeTicket(totalWithDeposit float64, maxAllowedLoss float64, guests int) float64 {
 	return math.Max(0, (totalWithDeposit-maxAllowedLoss)/float64(guests))
+}
+
+func lossAmount(profit float64) float64 {
+	if profit >= 0 {
+		return 0
+	}
+
+	return -profit
 }
 
 func pricingCeiling(costPerPlannedGuest float64) float64 {

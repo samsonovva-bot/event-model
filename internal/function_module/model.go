@@ -197,6 +197,11 @@ type TicketCalculationResult struct {
 	ProfitPerOrganizerAtMinimumWithoutDepositReturn float64
 	ProfitPerOrganizerAtPlannedWithDepositReturn    float64
 	ProfitPerOrganizerAtPlannedWithoutDepositReturn float64
+	RiskAtMinimumWithDepositReturn                  float64
+	RiskAtMinimumWithoutDepositReturn               float64
+	RiskPerOrganizerAtMinimumWithDepositReturn      float64
+	RiskPerOrganizerAtMinimumWithoutDepositReturn   float64
+	RiskOverLimit                                   float64
 	MaxAllowedLoss                                  float64
 	MaxAllowedLossPerOrganizer                      float64
 	PsychologicalCeiling                            float64

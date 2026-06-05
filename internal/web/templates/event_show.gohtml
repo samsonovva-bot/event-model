@@ -34,7 +34,6 @@
                 <h2>Расчет мероприятия</h2>
                 <p>{{ if .EventEdit }}Предварительный расчет обновляется без сохранения изменений.{{ else }}Расчет построен по сохраненным параметрам мероприятия.{{ end }}</p>
             </div>
-            <span id="event-calculation-status" class="calculation-status">Готово</span>
         </div>
 
         <div class="calculation-grid">
@@ -484,14 +483,6 @@ function eventEscapeHtml(value) {
         .replaceAll("'", '&#039;');
 }
 
-function setCalculationStatus(text, isError = false) {
-    const status = document.getElementById('event-calculation-status');
-    if (!status) return;
-
-    status.textContent = text;
-    status.classList.toggle('is-error', isError);
-}
-
 function selectedEditMenuItemIDs() {
     if (!eventEditForm) return [];
 
@@ -681,8 +672,8 @@ function renderCategoryPlanControls() {
                     </select>
                 </div>
                 <label class="form-field event-category-total-field">
-                    <span>Общее количество в категории</span>
-                    <input type="number" class="event-category-total" name="category_plan_total_quantity" min="0" step="0.001" value="${escapeHtml(total)}">
+                    <span>Общее количество товара в категории</span>
+                    <input type="number" class="event-category-total" name="category_plan_total_quantity" min="0" step="0.001" value="${escapeHtml(total)}" placeholder="Если выбрать 2 позиции категории &quot;Другое&quot;, затем указать общее число 10, то в мероприятии будет по 5 единиц каждой позиции">
                 </label>
                 <div class="event-manual-quantity-list">
                     ${items.map((item) => {
@@ -771,7 +762,7 @@ function validateCategoryPlans() {
         if (strategy === 'equal_split') {
             const total = Number(card.querySelector('.event-category-total')?.value || 0);
             if (!(total > 0)) {
-                alert(`Укажи общее количество для категории "${categoryName}"`);
+                alert(`Укажи общее количество товара для категории "${categoryName}"`);
                 return false;
             }
         }
@@ -864,12 +855,9 @@ async function refreshEventCalculation() {
     const payload = eventCalculationPayload();
     if (eventCalculationPanel.dataset.edit === '1') {
         if (!payload.venue_id || !payload.rent_hours || !payload.population || payload.menu_item_ids.length === 0) {
-            setCalculationStatus('Заполните данные');
             return;
         }
     }
-
-    setCalculationStatus('Пересчет...');
 
     try {
         const response = await fetch('/events/calculate', {
@@ -885,9 +873,8 @@ async function refreshEventCalculation() {
         }
 
         renderEventCalculation(data);
-        setCalculationStatus('Готово');
     } catch (error) {
-        setCalculationStatus(error.message || 'Ошибка расчета', true);
+        console.warn(error.message || 'Ошибка расчета');
     }
 }
 
@@ -900,10 +887,6 @@ function defaultPricingMinGuests(population) {
     return Math.max(1, Math.ceil(Number(population || 0) * 0.6));
 }
 
-function maxPricingMinGuests(population) {
-    return Math.max(1, Math.floor(Number(population || 0) * 0.85));
-}
-
 function syncEditPricingMinGuests() {
     if (!eventEditForm) return;
 
@@ -912,7 +895,7 @@ function syncEditPricingMinGuests() {
     if (!populationInput || !pricingInput) return;
 
     const population = Number(populationInput.value || 0);
-    pricingInput.max = population > 0 ? String(maxPricingMinGuests(population)) : '';
+    pricingInput.removeAttribute('max');
     if (pricingInput.dataset.manual === '1') return;
 
     pricingInput.value = population > 0 ? defaultPricingMinGuests(population) : '';

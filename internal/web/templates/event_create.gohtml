@@ -276,8 +276,8 @@ function renderCategoryPlanControls() {
                     </select>
                 </div>
                 <label class="form-field event-category-total-field">
-                    <span>Общее количество в категории</span>
-                    <input type="number" class="event-category-total" name="category_plan_total_quantity" min="0" step="0.001" value="${escapeHtml(total)}">
+                    <span>Общее количество товара в категории</span>
+                    <input type="number" class="event-category-total" name="category_plan_total_quantity" min="0" step="0.001" value="${escapeHtml(total)}" placeholder="Если выбрать 2 позиции категории &quot;Другое&quot;, затем указать общее число 10, то в мероприятии будет по 5 единиц каждой позиции">
                 </label>
                 <div class="event-manual-quantity-list">
                     ${items.map((item) => {
@@ -334,7 +334,7 @@ function validateCategoryPlans() {
         if (strategy === 'equal_split') {
             const total = Number(card.querySelector('.event-category-total')?.value || 0);
             if (!(total > 0)) {
-                alert(`Укажи общее количество для категории "${categoryName}"`);
+                alert(`Укажи общее количество товара для категории "${categoryName}"`);
                 return false;
             }
         }

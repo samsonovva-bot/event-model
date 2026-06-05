@@ -229,24 +229,6 @@ select {
     box-shadow: var(--shadow);
 }
 
-.calculation-status {
-    display: inline-flex;
-    align-items: center;
-    min-height: 34px;
-    padding: 0 12px;
-    border: 1px solid var(--line-strong);
-    border-radius: 999px;
-    color: var(--text-soft);
-    font-size: 0.9rem;
-    font-weight: 700;
-}
-
-.calculation-status.is-error {
-    color: var(--error-text);
-    background: var(--error-bg);
-    border-color: var(--error-border);
-}
-
 .calculation-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));

@@ -211,6 +211,9 @@ func TestCalculateEventTicketRecommendationUsesMinimumGuests(t *testing.T) {
 	if result.Ticket.ProfitAtPlannedWithDepositReturn != 118000 {
 		t.Fatalf("expected planned attendance profit with deposit return 118000, got %.2f", result.Ticket.ProfitAtPlannedWithDepositReturn)
 	}
+	if result.Ticket.RiskAtMinimumWithoutDepositReturn != 0 {
+		t.Fatalf("expected zero minimum risk, got %.2f", result.Ticket.RiskAtMinimumWithoutDepositReturn)
+	}
 }
 
 func TestCalculateEventDefaultsMinimumGuestsToSixtyPercent(t *testing.T) {
@@ -233,7 +236,6 @@ func TestCalculateEventUsesTeamLossLimitAndOptimizesMinimumGuests(t *testing.T) 
 	result, err := CalculateEvent(CalculationInput{
 		Population:       100,
 		TeamMembersCount: 5,
-		PricingMinGuests: 60,
 		Venue: VenueInput{
 			PricePerHour: 100000,
 			RentHours:    2,
@@ -258,6 +260,41 @@ func TestCalculateEventUsesTeamLossLimitAndOptimizesMinimumGuests(t *testing.T) 
 	}
 	if result.Ticket.ProfitPerOrganizerAtMinimumWithoutDepositReturn != -4964 {
 		t.Fatalf("expected per organizer minimum profit without deposit return -4964, got %.2f", result.Ticket.ProfitPerOrganizerAtMinimumWithoutDepositReturn)
+	}
+}
+
+func TestCalculateEventUsesManualMinimumGuestsAndShowsRisk(t *testing.T) {
+	result, err := CalculateEvent(CalculationInput{
+		Population:       100,
+		TeamMembersCount: 5,
+		PricingMinGuests: 60,
+		Venue: VenueInput{
+			PricePerHour: 100000,
+			RentHours:    2,
+			Deposit:      50000,
+		},
+	})
+	if err != nil {
+		t.Fatalf("CalculateEvent returned error: %v", err)
+	}
+
+	if result.Ticket.MinimumGuests != 60 {
+		t.Fatalf("expected manual minimum guests 60, got %d", result.Ticket.MinimumGuests)
+	}
+	if result.Ticket.RecommendedTicket != 3980 {
+		t.Fatalf("expected safe recommended ticket 3980, got %.2f", result.Ticket.RecommendedTicket)
+	}
+	if result.Ticket.ProfitAtMinimumWithoutDepositReturn != -11200 {
+		t.Fatalf("expected minimum profit without deposit return -11200, got %.2f", result.Ticket.ProfitAtMinimumWithoutDepositReturn)
+	}
+	if result.Ticket.RiskAtMinimumWithoutDepositReturn != 11200 {
+		t.Fatalf("expected minimum risk without deposit return 11200, got %.2f", result.Ticket.RiskAtMinimumWithoutDepositReturn)
+	}
+	if result.Ticket.RiskPerOrganizerAtMinimumWithoutDepositReturn != 2240 {
+		t.Fatalf("expected per organizer minimum risk 2240, got %.2f", result.Ticket.RiskPerOrganizerAtMinimumWithoutDepositReturn)
+	}
+	if result.Ticket.RiskOverLimit != 0 {
+		t.Fatalf("expected no risk over limit, got %.2f", result.Ticket.RiskOverLimit)
 	}
 }
 
