@@ -1,4 +1,5 @@
 .DS_Store
+.gitignoreyyyy*
 logs/
 internal/function_module/logs/
 *.log
